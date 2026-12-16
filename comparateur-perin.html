@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Comparateur PERIN · Malakoff Humanis</title>
+<style>
+:root{
+  --red:#E5250C;--red-soft:#F6A69D;--pale:#FFF2EF;--navy:#1A283E;--navy-2:#2C3B55;--petrol:#006374;--green:#008275;--purple:#5514C7;--amber:#E79A00;
+  --ink:#1A283E;--ink-2:#46536A;--muted:#6B7689;--line:#E4E7ED;--line-2:#CDD4DF;--bg:#F6F4F2;--card:#fff;--grey:#F3F1EF;
+  --r:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Aptos,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--petrol)}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ===== En-tête ===== */
+.top{background:#fff;border-bottom:4px solid var(--red)}
+.top-in{max-width:1280px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:20px}
+.logo{height:50px;width:auto;display:block}
+.ttl{flex:1;min-width:0;padding-left:20px;border-left:1px solid var(--line)}
+.ttl h1{margin:0;font-size:20px;letter-spacing:-.2px}
+.ttl p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.tag-int{background:var(--navy);color:#fff}
+.tag-data{background:#E8F3F1;color:#00695F}
+.tag-data.imported{background:#FFF4D6;color:#8A5B00}
+.btn{border:1px solid var(--line-2);background:#fff;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700}
+.btn:hover{border-color:var(--navy)}
+.linkbtn{border:0;background:none;padding:0;color:var(--petrol);font-weight:700;font-size:12px;text-decoration:underline}
+
+.wrap{max-width:1280px;margin:0 auto;padding:26px 28px 48px;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.card h2{margin:0 0 4px;font-size:16px}
+.lead{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+
+/* ===== Scénario en phrase ===== */
+.scenario{padding:24px 26px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r);position:relative}
+.scenario .eyebrow{color:var(--red)}
+.sentence{font-size:21px;line-height:2.05;letter-spacing:-.1px;margin:0;color:var(--ink)}
+.sentence .soft{color:var(--ink-2)}
+.ml{display:inline-block;border:0;border-bottom:2px solid var(--line-2);background:transparent;padding:0 2px;margin:0 2px;font-weight:700;color:var(--navy);text-align:center;border-radius:0;outline:0;transition:border-color .15s,background .15s;font-variant-numeric:tabular-nums}
+.ml:hover{border-bottom-color:var(--navy)}
+.ml:focus{border-bottom-color:var(--red);background:var(--pale)}
+select.ml{appearance:none;-webkit-appearance:none;padding-right:18px;cursor:pointer;text-align:left;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231A283E' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 3px center}
+select.ml:focus{background-color:var(--pale)}
+.hyps{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line-2);font-size:13.5px;color:var(--ink-2)}
+.hyps .ml{font-size:13.5px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ===== Duel de contrats ===== */
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:stretch}
+.vs{display:flex;align-items:center;justify-content:center;width:54px}
+.vs span{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px var(--bg)}
+.ct{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px 14px;position:relative;overflow:hidden}
+.ct::before{content:"";position:absolute;left:0;right:0;top:0;height:5px}
+.ct.mh::before{background:var(--red)}
+.ct.co::before{background:var(--navy)}
+.ct-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ct-who{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+.ct.mh .ct-who{color:var(--red)}
+.ct select.pick{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:10px;padding:8px 32px 8px 11px;font-size:15px;font-weight:700;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231A283E' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 11px center;appearance:none;-webkit-appearance:none}
+.ct select.pick:focus{outline:0;border-color:var(--petrol);box-shadow:0 0 0 3px #00637418}
+.params{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pm{background:var(--grey);border:1px solid transparent;border-radius:10px;padding:7px 8px 6px;min-width:0;transition:border-color .15s,background .15s}
+.pm:focus-within{background:#fff;border-color:var(--petrol)}
+.pm.edited{background:#FFF8E6;border-color:#E9C46A}
+.pm.locked{background:var(--pale);border-color:#F9CFC8}
+.pm.off{opacity:.4}
+.pm label{display:block;font-size:10.5px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm .v{display:flex;align-items:baseline;gap:2px}
+.pm input{width:100%;min-width:0;border:0;background:transparent;font-size:17px;font-weight:800;padding:2px 0;outline:0;font-variant-numeric:tabular-nums}
+.pm.locked input{color:var(--red);cursor:not-allowed}
+.pm .u{font-size:12px;font-weight:700;color:var(--muted)}
+.pm .st{margin-top:3px}
+.b{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap}
+.b::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.b-officiel{background:#E3F3F0;color:#00695F}
+.b-secondaire{background:#FFF1CC;color:#7A5200}
+.b-hypothese{background:#FDE7E3;color:#B11E0A}
+.b-edit,.b-saisi{background:#FFF1CC;color:#7A5200}
+.b-asaisir{background:#FDE7E3;color:#B11E0A}
+.b-fixe,.b-reseau{background:#FDE7E3;color:#B11E0A}
+.ct-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:var(--ink-2)}
+.ct-foot .tiers{display:flex;gap:6px;align-items:flex-start}
+.ct-foot .tiers input{accent-color:var(--navy);margin:2px 0 0}
+.ct-note{font-size:12px;color:var(--ink-2);background:var(--grey);border-radius:10px;padding:9px 11px;margin-top:10px;line-height:1.5}
+details.src summary{cursor:pointer;font-weight:700;color:var(--petrol);font-size:12px;list-style:none;white-space:nowrap}
+details.src summary::-webkit-details-marker{display:none}
+details.src summary::after{content:" ▾"}
+details.src[open] summary::after{content:" ▴"}
+
+/* ===== Verdict ===== */
+.verdict{background:var(--navy);color:#fff;border-radius:var(--r);display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;overflow:hidden;position:relative}
+.verdict::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red)}
+.k{padding:20px 22px}
+.k+.k{border-left:1px solid #ffffff1f}
+.k:first-child{padding-left:30px}
+.k-l{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#C3CCDA}
+.k-v{font-size:26px;font-weight:800;line-height:1.1;margin:7px 0 5px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.k:first-child .k-v{font-size:40px}
+.k-s{font-size:12.5px;color:#D7DDE7;line-height:1.45}
+.k-s b{color:#fff}
+.pos{color:#7FE0C9}.neg{color:#FFB0A3}
+.pitch{background:#fff;border:1px solid var(--line);border-left:5px solid var(--petrol);border-radius:12px;padding:15px 18px;font-size:15px;line-height:1.6}
+.pitch .eyebrow{color:var(--petrol);margin-bottom:5px}
+
+/* ===== Grille analyses ===== */
+.duo{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-line{width:22px;border-top:2.5px solid var(--red)}
+.lg-line.co{border-top:2.5px dashed var(--navy)}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+.chart-wrap{position:relative}
+.chart-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line-2);border-radius:10px;box-shadow:0 8px 22px #1A283E26;padding:9px 11px;font-size:12.5px;min-width:200px;opacity:0;z-index:5}
+.tip .h{font-weight:700;margin-bottom:5px}
+.tip .r{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.tip .r span{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+.tip .r b{font-variant-numeric:tabular-nums}
+.tip .g{border-top:1px solid var(--line);margin-top:5px;padding-top:5px}
+
+/* frais */
+.fee-rows{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+.fee-name{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:700;margin-bottom:6px}
+.fee-name .tot{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.fee-bar{display:flex;gap:2px;height:22px;width:100%}
+.fee-bar i{display:block;height:100%;min-width:0}
+.fee-bar i:first-child{border-radius:4px 0 0 4px}
+.fee-bar i:last-child{border-radius:0 4px 4px 0}
+.fee-bar i:only-child{border-radius:4px}
+.fee-det{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:11.5px;color:var(--ink-2)}
+.fee-det span{display:flex;gap:5px;align-items:center}
+.fee-det b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.fee-msg{margin-top:14px;font-size:12.5px;background:var(--grey);border-radius:10px;padding:10px 12px;line-height:1.5}
+
+/* panorama */
+.bars{display:flex;flex-direction:column;gap:3px}
+.bar{display:grid;grid-template-columns:minmax(170px,240px) minmax(0,1fr) 96px 100px;gap:14px;align-items:center;padding:7px 10px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;width:100%}
+.bar:hover{background:var(--grey)}
+.bar.sel{border-color:var(--line-2);background:#FAFBFC}
+.bar .n{font-size:13px;font-weight:700;line-height:1.25}
+.bar .n small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.bar .t{height:18px;position:relative}
+.bar .f{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:#A3ABB8}
+.bar.isco .f{background:var(--navy)}
+.bar.ismh .f{background:var(--red-soft)}
+.bar.ismh.sel .f{background:var(--red)}
+.bar .val{font-size:13px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.bar .gap{font-size:12.5px;font-weight:700;text-align:right;color:var(--green);font-variant-numeric:tabular-nums}
+.bar .gap.bad{color:var(--red)}
+.bar .gap.ref{color:var(--muted);font-weight:600}
+.foot{font-size:11.5px;color:var(--muted);margin-top:10px}
+
+/* tableaux */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl thead th{font-size:11.5px;font-weight:700;border-bottom:2px solid var(--ink);vertical-align:bottom;background:#fff;position:sticky;top:0}
+.tbl td .b{margin-top:3px}
+.tbl tr.mhrow td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.tbl td.txt{text-align:left;color:var(--ink-2);font-size:12px;max-width:260px}
+.scroll{overflow:auto}
+.scroll.y{max-height:360px}
+details.more{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+details.more summary{cursor:pointer;font-weight:700;font-size:12.5px;color:var(--petrol);list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"▸ "}
+details.more[open] summary::before{content:"▾ "}
+
+.legal{background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:var(--r);padding:18px 22px;color:#4b5565;font-size:11.5px;line-height:1.55}
+.legal h2{margin:0 0 8px;font-size:14px;color:var(--navy);letter-spacing:.3px}
+.legal p{margin:5px 0}
+.legal strong{color:var(--navy)}
+.legal summary{cursor:pointer;font-weight:700;color:var(--petrol);font-size:12.5px;margin:8px 0 4px}
+.legal-check{padding:10px 12px;margin-top:12px;background:#fff5e8;border-left:3px solid #d97706;border-radius:5px;color:#684b20}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px #0004;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.print-only{display:none}
+
+@media (max-width:1100px){
+  .duo{grid-template-columns:1fr}
+  .verdict{grid-template-columns:1fr 1fr}
+  .params{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .k:nth-child(3){border-left:0}
+  .k:nth-child(n+3){border-top:1px solid #ffffff1f}
+}
+@media (max-width:900px){
+  .duel{grid-template-columns:1fr}
+  .vs{width:auto;height:30px}
+  .params{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .top-in{flex-wrap:wrap;padding:12px 16px}.ttl{border-left:0;padding-left:0;flex-basis:100%}.acts{justify-content:flex-start}
+  .wrap{padding:16px 12px 40px;gap:14px}
+  .sentence{font-size:17px;line-height:2.1}
+  .verdict{grid-template-columns:1fr}
+  .k{border-left:0!important}.k+.k{border-top:1px solid #ffffff1f}
+  .k:first-child .k-v{font-size:32px}
+  .params{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bar{grid-template-columns:1fr 86px}
+  .bar .t{grid-column:1/-1;order:3}
+  .bar .gap{display:none}
+  .fee-det{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A4;margin:11mm}
+  body{background:#fff;font-size:10pt}
+  .no-print,.tip,#hv,.toast{display:none!important}
+  .print-only{display:block}
+  .wrap{padding:8px 0;gap:10px}
+  .card,.ct,.pitch,.legal,.scenario{break-inside:avoid;border-color:#ccc}
+  .verdict,.bar .f,.fee-bar i,.b,.sw,.tag,.ct::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .duo{grid-template-columns:1fr}
+  .scroll.y{max-height:none}
+  .ml{border-bottom:0}
+  body>*{display:none!important}
+  body::before{content:"Document interne Malakoff Humanis · impression désactivée";display:block;padding:40px;font:700 14pt Arial,sans-serif;color:#1A283E}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <img class="logo" alt="Malakoff Humanis" src="data:image/svg+xml;base64,IDxzdmcgdmVyc2lvbj0iMS4xIiBpZD0ic3ZnMSIgd2lkdGg9Ijk0Ni43NTMiIGhlaWdodD0iMzA3Ljk1OCIgdmlld0JveD0iMCAwIDk0Ni43NTMgMzA3Ljk1OCIgeG1sbnM6aW5rc2NhcGU9Imh0dHA6Ly93d3cuaW5rc2NhcGUub3JnL25hbWVzcGFjZXMvaW5rc2NhcGUiIHhtbG5zOnNvZGlwb2RpPSJodHRwOi8vc29kaXBvZGkuc291cmNlZm9yZ2UubmV0L0RURC9zb2RpcG9kaS0wLmR0ZCIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6c3ZnPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+IDxkZWZzIGlkPSJkZWZzMSI+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoMiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTQwOC41MzcsLTM3MC4xMDgpIiBpZD0icGF0aDIiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoNCI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTQ0OS4xNzAsLTM0NC40NzkpIiBpZD0icGF0aDQiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoNiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgaWQ9InBhdGg2IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDgiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC01NDkuNDg5LC0zNDQuNDc5KSIgaWQ9InBhdGg4IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDEwIj4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNjQ3LjUwMCwtMzg5LjUwMykiIGlkPSJwYXRoMTAiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoMTIiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC02NzYuMzU5LC0zNzcuNjEyKSIgaWQ9InBhdGgxMiIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGgxNCI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTc2NS4wMTksLTM5NS4xNjApIiBpZD0icGF0aDE0IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDE2Ij4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzcxLjI0NywtMjg2LjY3MSkiIGlkPSJwYXRoMTYiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoMTgiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC00MjguNTA3LC0yOTEuNzUxKSIgaWQ9InBhdGgxOCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGgyMCI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTU0My4xNDMsLTI3Mi4zNTUpIiBpZD0icGF0aDIwIiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDIyIj4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNTg0LjEyNCwtMjQ2LjcyNikiIGlkPSJwYXRoMjIiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoMjQiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC02NzYuODI0LC0yODYuNjcxKSIgaWQ9InBhdGgyNCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGgyNiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgaWQ9InBhdGgyNiIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGgyOCI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTc0Ny43MDQsLTI5Mi45MDUpIiBpZD0icGF0aDI4IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDMwIj4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNjYuMTI4LC0zMjAuMzk0KSIgaWQ9InBhdGgzMCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGgzMiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTY2LjEyOCwtMzg5LjU1MikiIGlkPSJwYXRoMzIiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoMzQiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zMzMuMjY0LC0xOTYuMjUwKSIgaWQ9InBhdGgzNCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGgzNiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTM0MC41MDYsLTE4OC4wMTMpIiBpZD0icGF0aDM2IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDM4Ij4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzYwLjQwNSwtMTk3LjMyNykiIGlkPSJwYXRoMzgiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoNDAiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zNzYuMDIzLC0xOTcuMzI3KSIgaWQ9InBhdGg0MCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg0MiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTM4Ni40OTEsLTIwMS40ODUpIiBpZD0icGF0aDQyIiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDQ0Ij4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiBpZD0icGF0aDQ0IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDQ2Ij4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNDE2LjI5NCwtMTkwLjIwOCkiIGlkPSJwYXRoNDYiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoNDgiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC00MjkuNTgwLC0xOTAuNTE3KSIgaWQ9InBhdGg0OCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg1MCI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTQ0NS43MjcsLTIwMS40ODUpIiBpZD0icGF0aDUwIiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDUyIj4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNDU4LjgzMSwtMTk3LjMyNykiIGlkPSJwYXRoNTIiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoNTQiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC00NjYuMjc2LC0xOTMuNTYwKSIgaWQ9InBhdGg1NCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg1NiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTQ5MC4yMzEsLTE5Ny4zMjcpIiBpZD0icGF0aDU2IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDU4Ij4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNDkzLjMxNiwtMTg4LjAxMykiIGlkPSJwYXRoNTgiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoNjAiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC01MTMuMjE0LC0xOTcuMzI3KSIgaWQ9InBhdGg2MCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg2MiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTUzMi44MjksLTE4OC44NjIpIiBpZD0icGF0aDYyIiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDY0Ij4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNTQ0LjkxOCwtMTk0LjgwMikiIGlkPSJwYXRoNjQiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoNjYiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIGlkPSJwYXRoNjYiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoNjgiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC01NzQuMDExLC0xOTAuNTE3KSIgaWQ9InBhdGg2OCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg3MCI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTU5MS4zMTQsLTE5NC44MDIpIiBpZD0icGF0aDcwIiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDcyIj4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNjAzLjY0NywtMTk3LjMyNykiIGlkPSJwYXRoNzIiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoNzQiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC02MTEuNjYwLC0xOTAuNTE3KSIgaWQ9InBhdGg3NCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg3NiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTYyMi42MTUsLTE4OC4wMTMpIiBpZD0icGF0aDc2IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDc4Ij4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiBpZD0icGF0aDc4IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDgwIj4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNjQ5LjA4NSwtMTk3LjMyNykiIGlkPSJwYXRoODAiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoODIiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC02NjAuNzA5LC0xOTQuODAyKSIgaWQ9InBhdGg4MiIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg4NCI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgaWQ9InBhdGg4NCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg4NiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTY5Mi4yNTQsLTIwMS40ODUpIiBpZD0icGF0aDg2IiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDg4Ij4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNzAxLjYyNywtMTkwLjIwOCkiIGlkPSJwYXRoODgiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoOTAiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC03MTAuODU3LC0xODguMDEzKSIgaWQ9InBhdGg5MCIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg5MiI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTcyNy45OTcsLTE5MC41MTcpIiBpZD0icGF0aDkyIiAvPiA8L2NsaXBQYXRoPiA8Y2xpcFBhdGggY2xpcFBhdGhVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJjbGlwUGF0aDk0Ij4gPHBhdGggZD0iTSAwLDU5NS4yNzYgSCA4NDEuODkgViAwIEggMCBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNzQ5LjM5NiwtMTkwLjkxMSkiIGlkPSJwYXRoOTQiIC8+IDwvY2xpcFBhdGg+IDxjbGlwUGF0aCBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImNsaXBQYXRoOTYiPiA8cGF0aCBkPSJNIDAsNTk1LjI3NiBIIDg0MS44OSBWIDAgSCAwIFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC03NjAuNjM0LC0xOTcuMzI3KSIgaWQ9InBhdGg5NiIgLz4gPC9jbGlwUGF0aD4gPGNsaXBQYXRoIGNsaXBQYXRoVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0iY2xpcFBhdGg5OCI+IDxwYXRoIGQ9Ik0gMCw1OTUuMjc2IEggODQxLjg5IFYgMCBIIDAgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTc3Ni4xOTMsLTE5NC44MDIpIiBpZD0icGF0aDk4IiAvPiA8L2NsaXBQYXRoPiA8L2RlZnM+IDxnIGlkPSJsYXllci1NQzAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC04OC4xNzEsLTI0Mi4wMzgpIj4gPHBhdGggaWQ9InBhdGgxIiBkPSJtIDAsMCB2IC0zNy42MzYgaCAtMTUuMTI0IHYgMzUuNDQyIGMgMCw2LjU4MSAtMy45MjUsMTAuNzM3IC0xMC4wNDMsMTAuNzM3IC02LjExOSwwIC0xMC4wNDQsLTQuMTU2IC0xMC4wNDQsLTEwLjczNyB2IC0zNS40NDIgaCAtMTUuMTI0IHYgMzUuNDQyIGMgMCw2LjU4MSAtMy44MSwxMC43MzcgLTkuOTI5LDEwLjczNyAtNi4xMTgsMCAtMTAuMTU5LC00LjE1NiAtMTAuMTU5LC0xMC43MzcgdiAtMzUuNDQyIGggLTE1LjAwOCB2IDU3LjAzMSBoIDE1LjAwOCB2IC05LjEyMSBjIDMuMzQ4LDYuODEyIDguODg5LDEwLjI3NSAxNi43NCwxMC4yNzUgNy44NSwwIDEzLjg1NCwtNC4wNCAxNi42MjQsLTEwLjk2NyAzLjIzMyw2LjgxMiA5LjU4MiwxMC45NjcgMTcuNzc5LDEwLjk2NyBDIC03LjczNSwyMC41NDkgMCwxMi4zNTMgMCwwIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDU0NC43MTYsMzAwLjIyMykiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDIpIiAvPiA8cGF0aCBpZD0icGF0aDMiIGQ9Im0gMCwwIGMgNC41MDMsMCA4LjA4MSwxLjYxNiAxMC45NjgsNC43MzMgMi44ODYsMy4xMTcgNC4yNzEsNy4wNDIgNC4yNzEsMTEuNzc2IDAsOS42OTggLTYuMzQ5LDE2LjYyNCAtMTUuMjM5LDE2LjYyNCAtOC44OSwwIC0xNS4zNTQsLTYuOTI2IC0xNS4zNTQsLTE2LjYyNCAwLC00LjczNCAxLjUsLTguNjU5IDQuMzg2LC0xMS43NzYgQyAtOC4wODEsMS42MTYgLTQuNTAzLDAgMCwwIE0gMTUuMjM5LDQ1LjAyNCBIIDMwLjM2MyBWIC0xMi4wMDcgSCAxNS4yMzkgdiA5LjIzNiBjIC00Ljk2NSwtNi44MTIgLTExLjY2LC0xMC4yNzUgLTIwLjA4OCwtMTAuMjc1IC03LjUwNSwwIC0xMy43MzgsMi43NzEgLTE4LjU4OCw4LjMxMiAtNC45NjMsNS41NDIgLTcuMzg4LDEyLjU4NCAtNy4zODgsMjEuMjQzIDAsOC42NTggMi40MjUsMTUuNyA3LjM4OCwyMS4zNTggNC44NSw1LjU0MSAxMS4wODMsOC4zMTIgMTguNTg4LDguMzEyIDguNDI4LDAgMTUuMTIzLC0zLjQ2NCAyMC4wODgsLTEwLjI3NSB6IiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDU5OC44OTQsMzM0LjM5NSkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDQpIiAvPiA8cGF0aCBpZD0icGF0aDUiIGQ9Im0gNDkzLjE1Miw0MTIuNTkzIGggMTUuMDA5IHYgLTgwLjEyMSBoIC0xNS4wMDkgeiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMywwLDc5My43MDEpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg2KSIgLz4gPHBhdGggaWQ9InBhdGg3IiBkPSJtIDAsMCBjIDQuNTAyLDAgOC4wODEsMS42MTYgMTAuOTY3LDQuNzMzIDIuODg3LDMuMTE3IDQuMjcyLDcuMDQyIDQuMjcyLDExLjc3NiAwLDkuNjk4IC02LjM1LDE2LjYyNCAtMTUuMjM5LDE2LjYyNCAtOC44OSwwIC0xNS4zNTQsLTYuOTI2IC0xNS4zNTQsLTE2LjYyNCAwLC00LjczNCAxLjUsLTguNjU5IDQuMzg2LC0xMS43NzYgQyAtOC4wODIsMS42MTYgLTQuNTAzLDAgMCwwIE0gMTUuMjM5LDQ1LjAyNCBIIDMwLjM2MiBWIC0xMi4wMDcgSCAxNS4yMzkgdiA5LjIzNiBDIDEwLjI3NCwtOS41ODMgMy41NzgsLTEzLjA0NiAtNC44NDksLTEzLjA0NiBjIC03LjUwNSwwIC0xMy43MzksMi43NzEgLTE4LjU4OCw4LjMxMiAtNC45NjMsNS41NDIgLTcuMzg4LDEyLjU4NCAtNy4zODgsMjEuMjQzIDAsOC42NTggMi40MjUsMTUuNyA3LjM4OCwyMS4zNTggNC44NDksNS41NDEgMTEuMDgzLDguMzEyIDE4LjU4OCw4LjMxMiA4LjQyNywwIDE1LjEyMywtMy40NjQgMjAuMDg4LC0xMC4yNzUgeiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw3MzIuNjUyLDMzNC4zOTUpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg4KSIgLz4gPHBhdGggaWQ9InBhdGg5IiBkPSJNIDAsMCAtMjQuMDEzLC0yNy4xMyAwLC01Ny4wMzEgSCAtMTcuNzc4IEwgLTM5LjAyMSwtMjkuNjcgViAtNTcuMDMxIEggLTU0LjAyOSBWIDIzLjA5IGggMTUuMDA4IFYgLTI0LjgyMSBMIC0xNy43NzgsMCBaIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDg2My4zMzMsMjc0LjM2MykiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDEwKSIgLz4gPHBhdGggaWQ9InBhdGgxMSIgZD0ibSAwLDAgYyAtNC41MDIsMCAtOC4wODEsLTEuNTAxIC0xMC45NjcsLTQuNjE4IC0yLjg4NywtMy4xMTcgLTQuMjcyLC03LjE1NyAtNC4yNzIsLTEyLjAwNyAwLC05LjU4MiA2LjM0OSwtMTYuNTA4IDE1LjIzOSwtMTYuNTA4IDguODksMCAxNS4zNTQsNi45MjYgMTUuMzU0LDE2LjUwOCAwLDQuODUgLTEuMzg0LDguODkgLTQuMjcxLDEyLjAwNyBDIDguMTk3LC0xLjUwMSA0LjUwMywwIDAsMCBtIDAuMTE2LDEzLjA0NSBjIDguODg5LDAgMTYuMjc4LC0yLjc3IDIyLjA1LC04LjMxMiA1Ljc3MiwtNS42NTcgOC42NTgsLTEyLjY5OSA4LjY1OCwtMjEuMzU4IDAsLTguNjU4IC0yLjg4NiwtMTUuNyAtOC42NTgsLTIxLjI0MiAtNS43NzIsLTUuNTQxIC0xMy4xNjEsLTguMzEyIC0yMi4wNSwtOC4zMTIgLTguODg5LDAgLTE2LjI3OCwyLjc3MSAtMjIuMDUxLDguMzEyIC01Ljg4Nyw1LjU0MiAtOC43NzQsMTIuNTg0IC04Ljc3NCwyMS4yNDIgMCw4LjY1OSAyLjg4NywxNS43MDEgOC43NzQsMjEuMzU4IDUuNzczLDUuNTQyIDEzLjE2Miw4LjMxMiAyMi4wNTEsOC4zMTIiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsOTAxLjgxMiwyOTAuMjE4KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoMTIpIiAvPiA8cGF0aCBpZD0icGF0aDEzIiBkPSJNIDAsMCBWIC01LjY1NyBIIDExLjA4MyBWIC0xOC4xMjUgSCAwIHYgLTQ0LjU2MyBoIC0xNS4xMjQgdiA0NC41NjMgaCAtNi45MjcgLTExLjA4MyB2IC00NC41NjMgaCAtMTUuMDA4IHYgNDQuNTYzIGggLTcuOTY1IHYgMTIuNDY4IGggNy45NjUgViAwIGMgMCw1LjQyNiAxLjk2Myw5LjgxMyA2LjAwMywxMy4zOTIgNC4wNDEsMy40NjMgOS4xMjEsNS4xOTUgMTUuMzU1LDUuMTk1IDEuODQ3LDAgMy40NjQsLTAuMTE1IDQuNzMzLC0wLjQ2MSBWIDUuMDggYyAtMS43MzEsMC41NzcgLTMuMzQ3LDAuODA4IC00LjYxNywwLjgwOCAtMy42OTQsMCAtNi40NjYsLTIuMzA5IC02LjQ2NiwtNS44ODggdiAtNS42NTcgaCAxMS4wODMgNi45MjcgViAwIGMgMCw1LjQyNiAxLjk2Myw5LjgxMyA2LjAwNCwxMy4zOTIgNC4wNDEsMy40NjMgOS4xMiw1LjE5NSAxNS4zNTQsNS4xOTUgMS43MzIsMCAzLjM0OCwtMC4xMTUgNC44NDksLTAuNDYxIFYgNS4wOCBDIDkuMzUyLDUuNjU3IDcuNzM1LDUuODg4IDYuNDY1LDUuODg4IDIuNjU1LDUuODg4IDAsMy41NzkgMCwwIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDEwMjAuMDI2LDI2Ni44MjApIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGgxNCkiIC8+IDxwYXRoIGlkPSJwYXRoMTUiIGQ9Ik0gMCwwIEMgMy45MjUsLTQuMjcxIDUuODg4LC05LjY5NyA1Ljg4OCwtMTYuMjc4IFYgLTUxLjk1MSBIIC05LjIzNiB2IDMzLjQ3OSBjIDAsNy41MDUgLTQuNzMzLDEyLjcwMSAtMTEuNzc1LDEyLjcwMSAtNy4yNzQsMCAtMTIuMTIzLC00Ljk2NSAtMTIuMTIzLC0xMi43MDEgdiAtMzMuNDc5IGggLTE1LjAwOCB2IDgwLjEyIGggMTUuMDA4IFYgLTMuODEgYyA0LjA0MSw2LjY5NiA5LjkyOSwxMC4wNDQgMTcuNzgsMTAuMDQ0IEMgLTkuMDA1LDYuMjM0IC0zLjkyNSw0LjE1NyAwLDAiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsNDk0Ljk5Niw0MTEuNDczKSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoMTYpIiAvPiA8cGF0aCBpZD0icGF0aDE3IiBkPSJNIDAsMCBIIDE1LjEyMyBWIC01Ny4wMzEgSCAwIHYgOC42NTggYyAtMy45MjYsLTYuNTgxIC05LjkyOSwtOS44MTMgLTE3Ljg5NSwtOS44MTMgLTYuMjM0LDAgLTExLjMxMywyLjA3OCAtMTUuMTI0LDYuMzUgLTMuOTI1LDQuMTU1IC01Ljg4Nyw5LjU4MiAtNS44ODcsMTYuMTYzIFYgMCBoIDE1LjAwOCB2IC0zMy40OCBjIDAsLTcuNzM1IDQuODQ5LC0xMi43IDExLjg5MSwtMTIuNyA3LjI3MywwIDEyLjAwNyw1LjE5NiAxMi4wMDcsMTIuNyB6IiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDU3MS4zNDMsNDA0LjY5OSkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDE4KSIgLz4gPHBhdGggaWQ9InBhdGgxOSIgZD0ibSAwLDAgdiAtMzcuNjM2IGggLTE1LjEyMyB2IDM1LjQ0MiBjIDAsNi41ODEgLTMuOTI2LDEwLjczOCAtMTAuMDQ0LDEwLjczOCAtNi4xMTksMCAtMTAuMDQ0LC00LjE1NyAtMTAuMDQ0LC0xMC43MzggdiAtMzUuNDQyIGggLTE1LjEyNCB2IDM1LjQ0MiBjIDAsNi41ODEgLTMuODEsMTAuNzM4IC05LjkyOSwxMC43MzggLTYuMTE4LDAgLTEwLjE1OSwtNC4xNTcgLTEwLjE1OSwtMTAuNzM4IHYgLTM1LjQ0MiBoIC0xNS4wMDggdiA1Ny4wMzIgaCAxNS4wMDggdiAtOS4xMjIgYyAzLjM0OCw2LjgxMyA4Ljg5LDEwLjI3NiAxNi43NCwxMC4yNzYgNy44NTEsMCAxMy44NTQsLTQuMDQgMTYuNjI0LC0xMC45NjggMy4yMzMsNi44MTIgOS41ODIsMTAuOTY4IDE3Ljc4LDEwLjk2OCBDIC03LjczNCwyMC41NSAwLDEyLjM1MyAwLDAiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsNzI0LjE5MSw0MzAuNTYwKSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoMjApIiAvPiA8cGF0aCBpZD0icGF0aDIxIiBkPSJtIDAsMCBjIDQuNTAyLDAgOC4wODEsMS42MTYgMTAuOTY3LDQuNzMzIDIuODg3LDMuMTE3IDQuMjcxLDcuMDQyIDQuMjcxLDExLjc3NiAwLDkuNjk3IC02LjM0OSwxNi42MjUgLTE1LjIzOCwxNi42MjUgLTguODksMCAtMTUuMzU0LC02LjkyOCAtMTUuMzU0LC0xNi42MjUgMCwtNC43MzQgMS41LC04LjY1OSA0LjM4NiwtMTEuNzc2IEMgLTguMDgyLDEuNjE2IC00LjUwMywwIDAsMCBNIDE1LjIzOCw0NS4wMjQgSCAzMC4zNjIgViAtMTIuMDA3IEggMTUuMjM4IHYgOS4yMzYgYyAtNC45NjQsLTYuODEyIC0xMS42NiwtMTAuMjc1IC0yMC4wODcsLTEwLjI3NSAtNy41MDUsMCAtMTMuNzM5LDIuNzcxIC0xOC41ODgsOC4zMTIgLTQuOTYzLDUuNTQyIC03LjM4OCwxMi41ODQgLTcuMzg4LDIxLjI0MyAwLDguNjU4IDIuNDI1LDE1LjcgNy4zODgsMjEuMzU3IDQuODQ5LDUuNTQxIDExLjA4Myw4LjMxMyAxOC41ODgsOC4zMTMgOC40MjcsMCAxNS4xMjMsLTMuNDYzIDIwLjA4NywtMTAuMjc2IHoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsNzc4LjgzMiw0NjQuNzMyKSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoMjIpIiAvPiA8cGF0aCBpZD0icGF0aDIzIiBkPSJNIDAsMCBDIDMuODEsLTQuMjcxIDUuNzczLC05LjY5NyA1Ljc3MywtMTYuMjc4IFYgLTUxLjk1MSBIIC05LjIzNSB2IDMzLjQ3OSBjIDAsNy43MzYgLTQuODQ5LDEyLjcwMSAtMTEuODkyLDEyLjcwMSAtNy4yNzIsMCAtMTIuMDA3LC01LjE5NiAtMTIuMDA3LC0xMi43MDEgViAtNTEuOTUxIEggLTQ4LjI1NyBWIDUuMDggaCAxNS4xMjMgdiAtOC41NDQgYyA0LjA0MSw2LjQ2NiA5LjkyOSw5LjY5OCAxNy44OTUsOS42OTggQyAtOS4wMDQsNi4yMzQgLTMuOTI1LDQuMTU3IDAsMCIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw5MDIuNDMyLDQxMS40NzMpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGgyNCkiIC8+IDxwYXRoIGlkPSJwYXRoMjUiIGQ9Ik0gNjk2LjIxNywyOTEuNzUxIEggNzExLjM0IFYgMjM0LjcyIGggLTE1LjEyMyB6IG0gNy41MDQsNy41MDUgYyAtNS40MjYsMCAtOS4xMiwzLjU3OCAtOS4xMiw4LjMxMiAwLDQuOTYzIDMuNjk0LDguNDI3IDkuMTIsOC40MjcgMi42NTUsMCA0Ljk2NSwtMC44MDggNi42OTYsLTIuMzA5IDUuNTQxLC00Ljk2NCAxLjYxNiwtMTUuMTI0IC02LjY5NiwtMTQuNDMiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsMCw3OTMuNzAxKSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoMjYpIiAvPiA8cGF0aCBpZD0icGF0aDI3IiBkPSJtIDAsMCBjIDYuOTI3LDAgMTIuNTg0LC0xLjczMSAxNi45NzEsLTUuMDggNC4zODcsLTMuMzQ3IDYuNTgxLC03LjczNCA2LjU4MSwtMTMuMDQ2IEggOS44MTMgYyAtMC4zNDYsNC41MDQgLTQuMTU2LDcuNjIgLTkuNjk4LDcuNjIgLTUuMDc5LDAgLTguNjU4LC0yLjUzOSAtOC42NTgsLTYuMjM0IDAsLTQuMTU2IDQuMTU2LC01Ljc3MyAxMy43MzgsLTcuNzM2IDUuMTk2LC0wLjkyMiAxMC44NTMsLTIuNzY5IDE1LjQ3LC02LjM0OCAyLjY1NiwtMi4zMSA0LjYxOCwtNi4xMTkgNC42MTgsLTEwLjYyMSAwLC01LjE5NiAtMi4zMDgsLTkuNDY4IC02LjgxMSwtMTIuODE2IC00LjYxOCwtMy4zNDcgLTEwLjUwNiwtNC45NjQgLTE3Ljc4LC00Ljk2NCAtNy4zODgsMCAtMTMuMzkxLDEuNzMyIC0xOC4xMjUsNS4xOTUgLTQuNzMzLDMuNDY0IC03LjA0Miw3Ljg1MSAtNy4wNDIsMTMuMjc3IGggMTQuNTQ3IGMgMC4zNDYsLTQuNjE4IDQuNTAyLC03LjczNSAxMC41MDYsLTcuNzM1IDUuNTQxLDAgOS40NjYsMi43NyA5LjQ2Niw2LjU4IDAsNC4xNTYgLTQuMTU2LDUuNjU4IC0xMy4zOTIsNy42MiAtMC44MDgsMC4xMTYgLTEuMzg1LDAuMjMgLTEuNzMyLDAuMzQ3IC0xMi4xMjEsMi44ODYgLTE4LjI0LDguMzExIC0xOC4yNCwxNi41MDkgMCw1LjE5NSAyLjE5Myw5LjM1MSA2LjQ2NSwxMi41ODMgQyAtMTIuNTg0LC0xLjYxNiAtNi45MjcsMCAwLDAiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsOTk2LjkzOCw0MDMuMTYwKSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoMjgpIiAvPiA8cGF0aCBpZD0icGF0aDI5IiBkPSJtIDAsMCBjIDAsMCAzNS40MiwtNDAuNjY3IDEwNi44NDIsLTQwLjY2NyA3Mi4yNjEsMCAxMDYuODQsNDAuNjY3IDEwNi44NCw0MC42NjcgMCwwIC0xOS4yMDgsLTgzLjk0NyAtMTA2Ljg0LC04My45NDcgQyAyMi4wNTQsLTgzLjk0NyAwLDAgMCwwIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDg4LjE3MSwzNjYuNTA4KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoMzApIiAvPiA8cGF0aCBpZD0icGF0aDMxIiBkPSJtIDAsMCBjIDAsMCAzNS40MiwtNDAuNjY3IDEwNi44NDIsLTQwLjY2NyA3Mi4yNjEsMCAxMDYuODQsNDAuNjY3IDEwNi44NCw0MC42NjcgMCwwIC0xOS4yMDgsLTgzLjk0NyAtMTA2Ljg0LC04My45NDcgQyAyMi4wNTQsLTgzLjk0NyAwLDAgMCwwIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDg4LjE3MSwyNzQuMjk4KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoMzIpIiAvPiA8cGF0aCBpZD0icGF0aDMzIiBkPSJtIDAsMCBjIDAuOTc0LC0wLjg2OSAxLjQ2LC0yLjAwNyAxLjQ4LC0zLjM5NCBoIC0yLjczOCBjIC0wLjAyLDEuNDI4IC0xLjA1NCwyLjMzOSAtMi41OTYsMi4zMzkgLTEuMzk5LDAgLTIuMzczLC0wLjcyNSAtMi4zNzMsLTEuODYyIDAsLTMuMTQ1IDguMDkzLC0wLjcyNSA4LjA5MywtNi4xNDYgMCwtMS4zNDYgLTAuNTI4LC0yLjQyMSAtMS41ODIsLTMuMjA4IC0xLjA1NSwtMC44MDcgLTIuNDM0LC0xLjIwMSAtNC4xMzgsLTEuMjAxIC0xLjY4MywwIC0zLjAyMSwwLjQzNSAtNC4wNTYsMS4zMjUgLTEuMDM0LDAuODY5IC0xLjU2MiwyLjAyOCAtMS41ODIsMy40NzcgaCAyLjgxOSBjIDAuMDIsLTEuNDcgMS4xNTYsLTIuNDYzIDIuOTYxLC0yLjQ2MyAxLjYwMywwIDIuNjk4LDAuNzg2IDIuNjk4LDEuOTY1IDAsMy4wODQgLTguMDkzLDAuNzg3IC04LjA5Myw2LjA2NCAwLDEuMzI0IDAuNDg3LDIuMzggMS40ODEsMy4xODcgMC45OTQsMC44MDcgMi4yNzIsMS4yIDMuODU0LDEuMiBDIC0yLjI1MSwxLjI4MyAtMC45OTQsMC44NDkgMCwwIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDQ0NC4zNTIsNTMyLjAzNCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDM0KSIgLz4gPHBhdGggaWQ9InBhdGgzNSIgZD0iTSAwLDAgSCA0LjUwMyBMIDIuMjUxLDYuNTM5IFogbSA2LjIyNywtNS4wNDkgLTAuOTEzLDIuNjcgaCAtNi4xMjUgbCAtMC45MzMsLTIuNjcgSCAtNC43NjYgTCAwLjU0OCw5LjMxMyBIIDMuOTU1IEwgOS4yNjksLTUuMDQ5IFoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsNDU0LjAwOSw1NDMuMDE2KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoMzYpIiAvPiA8cGF0aCBpZD0icGF0aDM3IiBkPSJtIDAsMCBoIDIuODE5IHYgLTE0LjM2MiBoIC0zLjU5IEwgLTYuMjA2LC0zLjg3IFYgLTE0LjM2MiBIIC05LjAyNSBWIDAgaCAzLjU4OSBMIDAsLTEwLjQ5MyBaIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDQ4MC41NDAsNTMwLjU5OCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDM4KSIgLz4gPHBhdGggaWQ9InBhdGgzOSIgZD0ibSAwLDAgdiAtMi41MjQgaCAtNC4xMTcgdiAtMTEuODM4IGggLTIuODE5IHYgMTEuODM4IGggLTQuMTE3IFYgMCBaIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDUwMS4zNjUsNTMwLjU5OCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDQwKSIgLz4gPHBhdGggaWQ9InBhdGg0MSIgZD0iTSAwLDAgLTIuOTYxLC0zLjE0NiBIIC00Ljk4OSBMIC0yLjY1NywwIFogbSAxLjE1NiwtNi42ODMgaCAtNy4wNTggdiAtMy4zNzQgaCA2LjUxMSB2IC0yLjQ0MiBoIC02LjUxMSB2IC0zLjQ3NiBoIDcuMDU4IHYgLTIuNTQ2IGggLTkuODc3IHYgMTQuMzYzIGggOS44NzcgeiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw1MTUuMzIxLDUyNS4wNTQpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg0MikiIC8+IDxwYXRoIGlkPSJwYXRoNDMiIGQ9Im0gMzk1LjExMywxODkuNjkxIGggNy42MyB2IC0xLjk4NiBoIC03LjYzIHoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsMCw3OTMuNzAxKSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoNDQpIiAvPiA8cGF0aCBpZD0icGF0aDQ1IiBkPSJNIDAsMCBDIDEuMzU5LDAgMi4yNTEsMC45NTEgMi4yNTEsMi4yOTYgMi4yNTEsMy42ODQgMS4zNTksNC41OTUgMCw0LjU5NSBIIC0zLjAwMiBWIDAgWiBNIDAuMzA0LDcuMTE5IEMgMS43MjQsNy4xMTkgMi44OCw2LjY4NCAzLjc5Miw1Ljc5NCA0LjY4NSw0LjkwNCA1LjEzMSwzLjc2NiA1LjEzMSwyLjMzOCA1LjEzMSwwLjkzMSA0LjY4NSwtMC4yMDcgMy43OTIsLTEuMDk4IDIuODgsLTEuOTg2IDEuNzI0LC0yLjQ0MiAwLjMwNCwtMi40NDIgSCAtMy4wMDIgViAtNy4yNDMgSCAtNS44MjEgViA3LjExOSBaIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDU1NS4wNTksNTQwLjA5MCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDQ2KSIgLz4gPHBhdGggaWQ9InBhdGg0NyIgZD0iTSAwLDAgQyAxLjI5OSwwIDIuMTMsMC44NDkgMi4xMywyLjE1MiAyLjEzLDMuNDU2IDEuMjk5LDQuMjg1IDAsNC4yODUgSCAtMy40NDcgViAwIFogTSA1LjIxMywtNy41NTMgSCAyLjI3MiBDIDIuMTcxLC03LjA3NyAyLjEwOSwtNi4xNjYgMi4wOSwtNC44MjEgMi4wMjgsLTMuMzEyIDEuMzE4LC0yLjMxNyAwLjE2MiwtMi4zMTcgaCAtMy42MDkgdiAtNS4yMzYgaCAtMi44MiBWIDYuODEgaCA2LjU3MiBjIDIuODU5LDAgNC42ODQsLTEuNTk0IDQuNjg0LC00LjE0IDAsLTEuNzM4IC0wLjg1MSwtMy4wNDIgLTIuMzMyLC0zLjY4MyAxLjQ0MSwtMC40NzYgMi4xOTEsLTEuNjM1IDIuMjcyLC0zLjQzNSAwLjA2LC0xLjY1NiAwLjE0MSwtMi42OTIgMC4yODQsLTMuMTA1IiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDU3Mi43NzMsNTM5LjY3NykiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDQ4KSIgLz4gPHBhdGggaWQ9InBhdGg0OSIgZD0iTSAwLDAgLTIuOTYxLC0zLjE0NiBIIC00Ljk4OSBMIC0yLjY1NywwIFogbSAxLjE1NiwtNi42ODMgaCAtNy4wNTggdiAtMy4zNzQgaCA2LjUxIHYgLTIuNDQyIGggLTYuNTEgdiAtMy40NzYgaCA3LjA1OCB2IC0yLjU0NiBoIC05Ljg3OCB2IDE0LjM2MyBoIDkuODc4IHoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsNTk0LjMwMyw1MjUuMDU0KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoNTApIiAvPiA8cGF0aCBpZD0icGF0aDUxIiBkPSJNIDAsMCBIIDIuOTQgTCAtMi4yNTIsLTE0LjM2MiBIIC01LjUzNyBMIC0xMC43NDksMCBoIDIuOTQgbCAzLjkxNCwtMTEuNDg2IHoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsNjExLjc3NCw1MzAuNTk4KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoNTIpIiAvPiA8cGF0aCBpZD0icGF0aDUzIiBkPSJtIDAsMCBjIC0wLjg1MiwtMC44OTEgLTEuMjc3LC0yLjAwOCAtMS4yNzcsLTMuMzczIDAsLTEuMzg4IDAuNDI1LC0yLjUyNCAxLjI3NywtMy40MTYgMC44MzIsLTAuOTA5IDEuOTA2LC0xLjM2NSAzLjIwNSwtMS4zNjUgMS4zMTcsMCAyLjM5MywwLjQ1NiAzLjI0NSwxLjM0NSAwLjgzMSwwLjg5IDEuMjU3LDIuMDQ4IDEuMjU3LDMuNDM2IEMgNy43MDcsLTIuMDA4IDcuMjgxLC0wLjg5MSA2LjQ1LDAgNS41OTgsMC44OSA0LjUyMiwxLjMyNCAzLjIwNSwxLjMyNCAxLjkwNiwxLjMyNCAwLjgzMiwwLjg5IDAsMCBtIDMuMjA1LDMuOTczIGMgMi4xMjksMCAzLjg5NCwtMC42ODMgNS4yOTMsLTIuMDcgMS4zNzksLTEuMzg2IDIuMDY5LC0zLjE2NiAyLjA2OSwtNS4yOTggMCwtMi4xMyAtMC42OSwtMy45MTEgLTIuMDY5LC01LjI5NiAtMS4zOTksLTEuMzg3IC0zLjE2NCwtMi4wOTEgLTUuMjkzLC0yLjA5MSAtMi4xMywwIC0zLjg5NCwwLjcwNCAtNS4yNzMsMi4wOTEgLTEuNCwxLjM4NSAtMi4wODksMy4xNjYgLTIuMDg5LDUuMjk2IDAsMi4xMzIgMC42ODksMy45MTIgMi4wODksNS4yOTggMS4zNzksMS4zODcgMy4xNDMsMi4wNyA1LjI3MywyLjA3IiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDYyMS43MDEsNTM1LjYyMCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDU0KSIgLz4gPHBhdGggaWQ9InBhdGg1NSIgZD0ibSAwLDAgLTUuMzk1LC04LjUyNyB2IC01LjgzNSBoIC0yLjgxOSB2IDUuNzUzIEwgLTEzLjY3LDAgaCAzLjE4NSBMIC02LjgzNSwtNi4xMjcgLTMuMjA0LDAgWiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw2NTMuNjQxLDUzMC41OTgpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg1NikiIC8+IDxwYXRoIGlkPSJwYXRoNTciIGQ9Ik0gMCwwIEggNC41MDMgTCAyLjI1MSw2LjUzOSBaIG0gNi4yMjcsLTUuMDQ5IC0wLjkxMywyLjY3IGggLTYuMTI2IGwgLTAuOTMyLC0yLjY3IEggLTQuNzY3IEwgMC41NDgsOS4zMTMgSCAzLjk1NSBMIDkuMjY5LC01LjA0OSBaIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDY1Ny43NTUsNTQzLjAxNikiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDU4KSIgLz4gPHBhdGggaWQ9InBhdGg1OSIgZD0iTSAwLDAgSCAyLjgxOCBWIC0xNC4zNjIgSCAtMC43NzEgTCAtNi4yMDcsLTMuODcgViAtMTQuMzYyIEggLTkuMDI1IFYgMCBoIDMuNTg5IEwgMCwtMTAuNDkzIFoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsNjg0LjI4Niw1MzAuNTk4KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoNjApIiAvPiA8cGF0aCBpZD0icGF0aDYxIiBkPSJtIDAsMCBjIC0wLjI2NCwtMS44IC0xLjA1NSwtMy4yNyAtMi4zNzMsLTQuMzg3IC0xLjMzOSwtMS4xMzggLTIuOTYxLC0xLjY5NyAtNC44NjcsLTEuNjk3IC0yLjEzLDAgLTMuODk1LDAuNzA0IC01LjI3NCwyLjA5MSAtMS4zOTksMS4zODYgLTIuMDg5LDMuMTY2IC0yLjA4OSw1LjI5NyAwLDIuMTMyIDAuNjksMy45MTEgMi4wODksNS4yOTggMS4zNzksMS4zODYgMy4xNDQsMi4wNjkgNS4yNzQsMi4wNjkgMS45MDYsMCAzLjUyOCwtMC41NTkgNC44NDYsLTEuNjc2IEMgLTEuMDc1LDUuODc4IC0wLjI2NCw0LjQwOCAwLDIuNjA3IGggLTIuOSBjIC0wLjQ4NywyLjA0OSAtMi4xNSwzLjQxNSAtNC4zNCwzLjQxNSAtMS4zMTksMCAtMi4zOTQsLTAuNDM0IC0zLjIyNiwtMS4zMjQgLTAuODMxLC0wLjg5IC0xLjI1NywtMi4wMDggLTEuMjU3LC0zLjM3MyAwLC0xLjM4NyAwLjQyNiwtMi41NDYgMS4yNTcsLTMuNDM1IDAuODMyLC0wLjg5IDEuOTA3LC0xLjM0NiAzLjIyNiwtMS4zNDYgMi4xOSwwIDMuODUzLDEuMzg4IDQuMzQsMy40NTYgeiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw3MTAuNDM4LDU0MS44ODQpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg2MikiIC8+IDxwYXRoIGlkPSJwYXRoNjMiIGQ9Im0gMCwwIGggLTcuMDU4IHYgLTMuMzc0IGggNi41MTEgViAtNS44MTYgSCAtNy4wNTggViAtOS4yOTIgSCAwIHYgLTIuNTQ2IEggLTkuODc3IFYgMi41MjQgSCAwIFoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsNzI2LjU1OCw1MzMuOTY0KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoNjQpIiAvPiA8cGF0aCBpZD0icGF0aDY1IiBkPSJtIDU1Mi4zODUsMTg5LjY5MSBoIDcuNjMgdiAtMS45ODYgaCAtNy42MyB6IiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDAsNzkzLjcwMSkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDY2KSIgLz4gPHBhdGggaWQ9InBhdGg2NyIgZD0iTSAwLDAgQyAxLjI5OCwwIDIuMTMsMC44NDkgMi4xMywyLjE1MiAyLjEzLDMuNDU2IDEuMjk4LDQuMjg1IDAsNC4yODUgSCAtMy40NDggViAwIFogTSA1LjIxMywtNy41NTMgSCAyLjI3MSBDIDIuMTcsLTcuMDc3IDIuMTA5LC02LjE2NiAyLjA4OSwtNC44MjEgMi4wMjgsLTMuMzEyIDEuMzE4LC0yLjMxNyAwLjE2MiwtMi4zMTcgaCAtMy42MSBWIC03LjU1MyBIIC02LjI2NyBWIDYuODEgaCA2LjU3MiBjIDIuODU5LDAgNC42ODQsLTEuNTk0IDQuNjg0LC00LjE0IDAsLTEuNzM4IC0wLjg1MSwtMy4wNDIgLTIuMzMyLC0zLjY4MyAxLjQ0LC0wLjQ3NiAyLjE5MSwtMS42MzUgMi4yNzIsLTMuNDM1IDAuMDYsLTEuNjU2IDAuMTQxLC0yLjY5MiAwLjI4NCwtMy4xMDUiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsNzY1LjM0OCw1MzkuNjc3KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoNjgpIiAvPiA8cGF0aCBpZD0icGF0aDY5IiBkPSJtIDAsMCBoIC03LjA1OSB2IC0zLjM3NCBoIDYuNTExIFYgLTUuODE2IEggLTcuMDU5IFYgLTkuMjkyIEggMCB2IC0yLjU0NiBIIC05Ljg3OCBWIDIuNTI0IEggMCBaIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDc4OC40MTksNTMzLjk2NCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDcwKSIgLz4gPHBhdGggaWQ9InBhdGg3MSIgZD0ibSAwLDAgdiAtMi41MjQgaCAtNC4xMTcgdiAtMTEuODM4IGggLTIuODIgdiAxMS44MzggaCAtNC4xMTcgViAwIFoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsODA0Ljg2Myw1MzAuNTk4KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoNzIpIiAvPiA8cGF0aCBpZD0icGF0aDczIiBkPSJNIDAsMCBDIDEuMjk4LDAgMi4xMywwLjg0OSAyLjEzLDIuMTUyIDIuMTMsMy40NTYgMS4yOTgsNC4yODUgMCw0LjI4NSBIIC0zLjQ0NyBWIDAgWiBNIDUuMjEzLC03LjU1MyBIIDIuMjcyIEMgMi4xNywtNy4wNzcgMi4xMDksLTYuMTY2IDIuMDg5LC00LjgyMSAyLjAyOCwtMy4zMTIgMS4zMTgsLTIuMzE3IDAuMTYyLC0yLjMxNyBoIC0zLjYwOSB2IC01LjIzNiBoIC0yLjgyIFYgNi44MSBoIDYuNTcyIGMgMi44NTksMCA0LjY4NCwtMS41OTQgNC42ODQsLTQuMTQgMCwtMS43MzggLTAuODUxLC0zLjA0MiAtMi4zMzIsLTMuNjgzIDEuNDQxLC0wLjQ3NiAyLjE5MSwtMS42MzUgMi4yNzIsLTMuNDM1IDAuMDYsLTEuNjU2IDAuMTQxLC0yLjY5MiAwLjI4NCwtMy4xMDUiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsODE1LjU0Niw1MzkuNjc3KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoNzQpIiAvPiA8cGF0aCBpZD0icGF0aDc1IiBkPSJNIDAsMCBIIDQuNTAyIEwgMi4yNTEsNi41MzkgWiBtIDYuMjI3LC01LjA0OSAtMC45MTQsMi42NyBoIC02LjEyNSBsIC0wLjkzMiwtMi42NyBIIC00Ljc2NyBMIDAuNTQ4LDkuMzEzIEggMy45NTUgTCA5LjI2OSwtNS4wNDkgWiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw4MzAuMTUzLDU0My4wMTYpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg3NikiIC8+IDxwYXRoIGlkPSJwYXRoNzciIGQ9Im0gNjM2LjMwNywxODIuOTY1IGggLTIuODE5IHYgMTQuMzYyIGggMi44MTkgeiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMywwLDc5My43MDEpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg3OCkiIC8+IDxwYXRoIGlkPSJwYXRoNzkiIGQ9Im0gMCwwIHYgLTIuNTI0IGggLTQuMTE3IHYgLTExLjgzOCBoIC0yLjgyIHYgMTEuODM4IGggLTQuMTE3IFYgMCBaIiBzdHlsZT0iZmlsbDojZTYzNDJhO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjMzMywwLDAsLTEuMzMzLDg2NS40NDcsNTMwLjU5OCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDgwKSIgLz4gPHBhdGggaWQ9InBhdGg4MSIgZD0ibSAwLDAgaCAtNy4wNTkgdiAtMy4zNzQgaCA2LjUxMSBWIC01LjgxNiBIIC03LjA1OSBWIC05LjI5MiBIIDAgdiAtMi41NDYgSCAtOS44NzggViAyLjUyNCBIIDAgWiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw4ODAuOTQ1LDUzMy45NjQpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg4MikiIC8+IDxwYXRoIGlkPSJwYXRoODMiIGQ9Im0gNjY4LjE3NCwxODkuNjkxIGggNy42MyB2IC0xLjk4NiBoIC03LjYzIHoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsMCw3OTMuNzAxKSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoODQpIiAvPiA8cGF0aCBpZD0icGF0aDg1IiBkPSJNIDAsMCAtMi45NjEsLTMuMTQ2IEggLTQuOTg5IEwgLTIuNjU3LDAgWiBtIDEuMTU2LC02LjY4MyBoIC03LjA1OCB2IC0zLjM3NCBoIDYuNTEgdiAtMi40NDIgaCAtNi41MSB2IC0zLjQ3NiBoIDcuMDU4IHYgLTIuNTQ2IGggLTkuODc3IHYgMTQuMzYzIGggOS44NzcgeiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw5MjMuMDA2LDUyNS4wNTQpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg4NikiIC8+IDxwYXRoIGlkPSJwYXRoODciIGQ9Ik0gMCwwIEMgMS4zNTgsMCAyLjI1MSwwLjk1MSAyLjI1MSwyLjI5NiAyLjI1MSwzLjY4NCAxLjM1OCw0LjU5NSAwLDQuNTk1IEggLTMuMDAyIFYgMCBaIE0gMC4zMDQsNy4xMTkgQyAxLjcyNCw3LjExOSAyLjg4LDYuNjg0IDMuNzkyLDUuNzk0IDQuNjg1LDQuOTA0IDUuMTMxLDMuNzY2IDUuMTMxLDIuMzM4IDUuMTMxLDAuOTMxIDQuNjg1LC0wLjIwNyAzLjc5MiwtMS4wOTggMi44OCwtMS45ODYgMS43MjQsLTIuNDQyIDAuMzA0LC0yLjQ0MiBIIC0zLjAwMiBWIC03LjI0MyBIIC01LjgyMSBWIDcuMTE5IFoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsOTM1LjUwMiw1NDAuMDkwKSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoODgpIiAvPiA8cGF0aCBpZD0icGF0aDg5IiBkPSJNIDAsMCBIIDQuNTAyIEwgMi4yNTEsNi41MzkgWiBtIDYuMjI2LC01LjA0OSAtMC45MTMsMi42NyBoIC02LjEyNSBsIC0wLjkzMywtMi42NyBIIC00Ljc2NyBMIDAuNTQ3LDkuMzEzIEggMy45NTQgTCA5LjI2OSwtNS4wNDkgWiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw5NDcuODA5LDU0My4wMTYpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg5MCkiIC8+IDxwYXRoIGlkPSJwYXRoOTEiIGQ9Ik0gMCwwIEMgMS4yOTgsMCAyLjEzLDAuODQ5IDIuMTMsMi4xNTIgMi4xMywzLjQ1NiAxLjI5OCw0LjI4NSAwLDQuMjg1IEggLTMuNDQ4IFYgMCBaIE0gNS4yMTIsLTcuNTUzIEggMi4yNzEgQyAyLjE3LC03LjA3NyAyLjEwOSwtNi4xNjYgMi4wODksLTQuODIxIDIuMDI4LC0zLjMxMiAxLjMxOCwtMi4zMTcgMC4xNjIsLTIuMzE3IGggLTMuNjEgdiAtNS4yMzYgaCAtMi44MiBWIDYuODEgaCA2LjU3MiBjIDIuODYsMCA0LjY4NSwtMS41OTQgNC42ODUsLTQuMTQgMCwtMS43MzggLTAuODUyLC0zLjA0MiAtMi4zMzIsLTMuNjgzIDEuNDQsLTAuNDc2IDIuMTksLTEuNjM1IDIuMjcxLC0zLjQzNSAwLjA2MSwtMS42NTYgMC4xNDIsLTIuNjkyIDAuMjg0LC0zLjEwNSIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw5NzAuNjYyLDUzOS42NzcpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg5MikiIC8+IDxwYXRoIGlkPSJwYXRoOTMiIGQ9Im0gMCwwIGMgMCwtMC4xNDUgMC4wMjEsLTAuNTc5IDAuMDIxLC0wLjc0NSAwLC0yLjE1MiAtMC42NjksLTMuOTExIC0yLjAyOSwtNS4yOTcgLTEuMzU5LC0xLjM4NyAtMy4xMjMsLTIuMDkxIC01LjI3MywtMi4wOTEgLTIuMTMsMCAtMy44OTQsMC43MDQgLTUuMjc0LDIuMDkxIC0xLjM5OSwxLjM4NiAtMi4wODksMy4xNjYgLTIuMDg5LDUuMjk3IDAsMi4xMzIgMC42OSwzLjkxMSAyLjA4OSw1LjI5OCAxLjM4LDEuMzg2IDMuMTQ0LDIuMDY5IDUuMjc0LDIuMDY5IDEuNzY0LDAgMy4zMDYsLTAuNTE4IDQuNjI0LC0xLjUzMSAxLjMxOCwtMS4wMzUgMi4xMywtMi4zNTkgMi40MzQsLTMuOTUyIGggLTIuOTQxIGMgLTAuNTY3LDEuODIgLTIuMTI5LDMuMDAxIC00LjA5NywzLjAwMSAtMS4zMTgsMCAtMi4zOTMsLTAuNDU2IC0zLjIyNCwtMS4zNjcgLTAuODUyLC0wLjkzMSAtMS4yNzksLTIuMDkgLTEuMjc5LC0zLjQ5NyAwLC0xLjQyOCAwLjQyNywtMi41ODcgMS4yNzksLTMuNTE3IDAuODMxLC0wLjkzMyAxLjkwNiwtMS4zODggMy4yMjQsLTEuMzg4IDIuMTEsMCAzLjc3MywxLjI4MyA0LjE5OCwzLjE4OCBIIC03LjI2MSBWIDAgWiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMyw5OTkuMTk1LDUzOS4xNTIpIiBjbGlwLXBhdGg9InVybCgjY2xpcFBhdGg5NCkiIC8+IDxwYXRoIGlkPSJwYXRoOTUiIGQ9Im0gMCwwIGggMi44MTkgdiAtMTQuMzYyIGggLTMuNTkgTCAtNi4yMDYsLTMuODcgViAtMTQuMzYyIEggLTkuMDI1IFYgMCBoIDMuNTg5IEwgMCwtMTAuNDkzIFoiIHN0eWxlPSJmaWxsOiNlNjM0MmE7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEuMzMzLDAsMCwtMS4zMzMsMTAxNC4xNzksNTMwLjU5OCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwUGF0aDk2KSIgLz4gPHBhdGggaWQ9InBhdGg5NyIgZD0ibSAwLDAgaCAtNy4wNTkgdiAtMy4zNzQgaCA2LjUxMSBWIC01LjgxNiBIIC03LjA1OSBWIC05LjI5MiBIIDAgdiAtMi41NDYgSCAtOS44NzggViAyLjUyNCBIIDAgWiIgc3R5bGU9ImZpbGw6I2U2MzQyYTtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIgdHJhbnNmb3JtPSJtYXRyaXgoMS4zMzMsMCwwLC0xLjMzMywxMDM0LjkyNCw1MzMuOTY0KSIgY2xpcC1wYXRoPSJ1cmwoI2NsaXBQYXRoOTgpIiAvPiA8L2c+Cjwvc3ZnPgo=">
+    <div class="ttl">
+      <h1>Comparateur PERIN</h1>
+      <p>Fonds euros, unités de compte et gestion pilotée · capital à terme, coût des frais, rendement réel</p>
+    </div>
+    <div class="acts">
+      <span class="tag tag-int">Usage interne</span>
+      <span class="tag tag-data" id="dataTag">Données au …</span>
+      <button class="btn no-print" type="button" id="btnImport" style="display:none" tabindex="-1" aria-hidden="true">Mettre à jour les données</button>
+      <button class="linkbtn no-print" type="button" id="btnReset" style="display:none">Revenir aux données d'origine</button>
+      
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== SCÉNARIO ===== -->
+  <section class="scenario" aria-label="Scénario du client">
+    <p class="eyebrow">Le scénario du client</p>
+    <p class="sentence">
+      Votre client place
+      <input class="ml" id="amount" inputmode="decimal" value="10 000" size="7" aria-label="Montant de départ"> €
+      <select class="ml" id="kind" aria-label="Nature du versement de départ"><option value="versement">en versement initial</option><option value="transfer">en transfert entrant</option></select>
+      puis <input class="ml" id="periodic" inputmode="decimal" value="300" size="5" aria-label="Versement programmé"> €
+      <select class="ml" id="freq" aria-label="Périodicité"><option value="12">par mois</option><option value="4">par trimestre</option><option value="2">par semestre</option><option value="1">par an</option></select>
+      pendant <input class="ml" id="years" inputmode="numeric" value="15" size="2" aria-label="Durée en années"> ans.
+      <span class="soft">Son épargne est</span>
+      <select class="ml" id="mode" aria-label="Mode de gestion"><option value="euros">100 % en fonds euros</option><option value="libre">en gestion libre</option><option value="pilote" selected>en gestion pilotée à horizon</option></select><span id="libreBox"> avec <input class="ml" id="ucPct" inputmode="numeric" value="40" size="3" aria-label="Part en unités de compte"> % en unités de compte</span><span id="piloteBox">, profil <select class="ml" id="profile" aria-label="Profil"><option value="prudent">prudent</option><option value="equilibre" selected>équilibré</option><option value="dynamique">dynamique</option></select></span>.
+    </p>
+    <div class="hyps">
+      <span>Fonds euros : <select class="ml" id="euroMode" aria-label="Base fonds euros"><option value="servi">taux 2025 servis par chaque assureur</option><option value="brut">même rendement brut pour tous</option></select><span id="grossBox"> de <input class="ml" id="grossE" inputmode="decimal" value="4,00" size="4"> %</span></span>
+      <span id="ucHyp">Unités de compte : <input class="ml" id="grossU" inputmode="decimal" value="5,00" size="4" aria-label="Performance des UC"> % par an, nettes des frais des fonds, identiques pour tous</span>
+    </div>
+    <div class="hint" id="scenarioHint"></div>
+  </section>
+
+  <!-- ===== DUEL ===== -->
+  <section class="duel" aria-label="Contrats comparés">
+    <div class="ct mh" id="cardMH"></div>
+    <div class="vs"><span>VS</span></div>
+    <div class="ct co" id="cardCO"></div>
+  </section>
+
+  <div class="card print-only" id="printHyp"></div>
+
+  <!-- ===== VERDICT ===== -->
+  <section class="verdict" id="verdict" aria-live="polite"></section>
+  <div class="pitch" id="pitch"></div>
+
+  <!-- ===== CAPITAL + FRAIS ===== -->
+  <section class="duo">
+    <div class="card">
+      <div class="sec-h"><div><h2>Évolution du capital</h2><p class="lead" style="margin:0">Survole la courbe pour lire chaque année.</p></div><div class="legend" id="legend"></div></div>
+      <div class="chart-wrap" id="chartWrap"><svg id="chart" role="img" aria-label="Évolution comparée du capital"></svg><div class="tip" id="tip"></div></div>
+      <details class="more" id="yearDetails"><summary>Détail année par année</summary><div class="scroll y"><table class="tbl" id="yearTable"></table></div></details>
+    </div>
+    <div class="card">
+      <div class="sec-h"><div><h2>Ce que coûtent les frais</h2><p class="lead" style="margin:0">Capital perdu à terme à cause de chaque frais, intérêts perdus compris.</p></div></div>
+      <div class="legend" id="feeLegend"></div>
+      <div class="fee-rows" id="fees"></div>
+      <div class="fee-msg" id="feeMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== PANORAMA ===== -->
+  <section class="card">
+    <div class="sec-h"><div><h2>Panorama du marché</h2><p class="lead" style="margin:0">Même client, même scénario, chaque contrat avec ses propres frais et son taux 2025. Clique sur un contrat pour le placer dans le duel.</p></div></div>
+    <div class="bars" id="bars"></div>
+    <div class="foot" id="barsFoot"></div>
+  </section>
+
+  <!-- ===== FICHES ===== -->
+  <section class="card">
+    <h2>Fiches contrats et fiabilité des données</h2>
+    <p class="lead">Frais maximums contractuels. Badge vert : document officiel de l'assureur. Rouge « Réseau AGE » : tarif appliqué par le réseau des agents généraux MH. Jaune : comparateurs spécialisés. Rouge clair « Hypothèse » : faute de donnée publiée. Toute valeur modifiée dans le duel est reprise partout.</p>
+    <div class="scroll"><table class="tbl" id="fiches"></table></div>
+  </section>
+
+  <section class="legal" aria-label="Mentions importantes et limites de la simulation">
+    <h2>DOCUMENT INTERNE · NE PAS COMMUNIQUER</h2>
+    <p><strong>Confidentiel, usage interne uniquement.</strong> Ce comparateur et ses résultats ne doivent être transmis, remis, envoyés, présentés ni rendus accessibles à des clients ou à des tiers, ni diffusés publiquement. Il s'agit d'un outil de travail interne, fourni à titre indicatif, qui ne constitue pas un document commercial destiné à la clientèle.</p>
+    <details id="legalDetails">
+      <summary>Méthode, limites de la simulation et références</summary>
+      <p><strong>Méthode.</strong> Le versement de départ capitalise sur toute la durée ; les versements programmés sont effectués en fin de période. Les frais sur versements sont prélevés à l'entrée (par tranche de cumul pour un barème dégressif). La poche fonds euros rapporte le taux 2025 servi par chaque assureur, net de frais de gestion, ou un rendement brut commun diminué des frais de gestion de chaque contrat. La poche unités de compte rapporte une performance commune, nette des frais propres des fonds, diminuée des frais de gestion UC du contrat et, en gestion pilotée, de son supplément éventuel. En gestion pilotée, la part d'UC suit une trajectoire type identique pour tous les contrats : prudent 40 %, équilibré 70 %, dynamique 90 % d'UC tant que la retraite est à plus de 10 ans, puis réduction linéaire jusqu'à 10 %, 25 % et 40 % au terme. Le portefeuille est supposé rééquilibré à chaque période. Seuls les frais et les taux de fonds euros distinguent donc les contrats.</p>
+      <p><strong>Nature du document.</strong> Cet outil a une vocation illustrative et pédagogique. Il permet de comparer, à partir des paramètres renseignés, une estimation mathématique du capital à terme. Il ne constitue ni une offre contractuelle, ni un document d'informations précontractuelles réglementaire, ni une recommandation personnalisée, ni un conseil en investissement ou une promesse de rendement.</p>
+      <p><strong>Résultats hypothétiques.</strong> Les montants affichés sont des estimations fondées sur les données saisies et sur des hypothèses simplificatrices : rendements annuels constants, capitalisation composée, maintien des paramètres pendant toute la durée. Les unités de compte présentent un risque de perte en capital ; leur performance future n'est pas garantie et peut être négative. Les rendements futurs des fonds euros ne sont pas garantis, sauf engagement exprès prévu dans la documentation contractuelle du produit concerné.</p>
+      <p><strong>Frais et fiscalité.</strong> La simulation est présentée avant fiscalité et prélèvements sociaux, et ne tient pas compte de l'ensemble des frais, garanties, options, arbitrages, modalités de transfert, contraintes de disponibilité ou caractéristiques propres à chaque contrat. Les frais propres des fonds varient d'un contrat à l'autre (voir les fiches) mais sont supposés identiques dans le calcul.</p>
+      <p><strong>Fiabilité des données.</strong> Les paramètres renseignés, notamment ceux relatifs aux contrats concurrents, peuvent être incomplets, indicatifs, anciens ou non vérifiés. Ils doivent être contrôlés à la date de toute utilisation à partir des documents contractuels, notices, documents d'informations clés et supports officiels des assureurs concernés. Une comparaison n'est pertinente que si les garanties, supports, frais, horizons, modalités de versement et hypothèses sont réellement comparables. L'absence de donnée ou une donnée erronée peut modifier le résultat.</p>
+      <p><strong>Pas de classement automatique.</strong> Un écart de capital estimé ne suffit pas à établir qu'un contrat est plus adapté ou meilleur qu'un autre. Le choix doit tenir compte des exigences et besoins du client, de sa situation personnelle et patrimoniale, de son horizon de retraite, de son profil de risque, des garanties et des conditions contractuelles. Toute recommandation éventuelle doit faire l'objet de l'analyse et des informations requises dans le cadre de la distribution d'assurance.</p>
+      <p><strong>Documentation faisant foi.</strong> Seuls les documents contractuels et précontractuels officiels remis par l'assureur et, le cas échéant, les conditions particulières et notices en vigueur font foi. En cas de différence, ces documents prévalent sur les données ou résultats de cet outil. Les informations doivent être actualisées et vérifiées avant toute transmission ou présentation à un client.</p>
+      <p><strong>Interdiction de diffusion externe.</strong> Cet outil est réservé à un usage interne. Il ne doit pas être communiqué, même partiellement, à un client ou à un tiers, ni utilisé comme support de présentation ou de prospection. Les résultats ne doivent pas être repris dans une communication externe.</p>
+      <p><strong>Références de principe :</strong> Code des assurances, notamment articles L. 521-1 (informations et communications des distributeurs) et L. 132-27 (informations relatives à l'assurance-vie) ; recommandation ACPR 2015-R-01 relative aux communications à caractère publicitaire des contrats d'assurance-vie.</p>
+    </details>
+    <div class="legal-check"><strong>Rappel :</strong> document de travail interne non destiné à la clientèle. Ne pas transférer ni diffuser à l'extérieur de l'organisation.</div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script type="application/json" id="embeddedData">{"schema":"perin-mh-v25","date":"2026-12-16","contracts":[{"id":"lfm","mh":true,"insurer":"La France Mutualiste · LFM PER'FORM","name":"MH Retraite","short":"MH Retraite","entry":0,"entryLocked":true,"transfer":0,"tiers":null,"fgE":0.77,"fgUC":0.77,"pil":0,"euro":4.0,"s":{"entry":"reseau","fgE":"officiel","fgUC":"officiel","pil":"officiel","euro":"officiel"},"perf":"Profil Équilibre Essentiel Horizon Retraite (ETF et fonds euros) : 11,32 % net de frais en moyenne sur 2024 et 2025, toutes échéances confondues (Good Value for Money). Profils Conviction : dans la moyenne du marché ou un peu en dessous, selon la même étude. Performances des UC publiées fonds par fonds par LFM.","note":"Vendu par le réseau AGE MH sous le nom MH Retraite (contrat LFM PER'FORM de La France Mutualiste), à 0 % de frais sur versements. Frais de gestion 0,77 % sur fonds euros et UC, gestion profilée Horizon Retraite sans supplément (tableau de frais LFM, décembre 2026). Fonds euros 2025 : 4,00 % net (communiqué MH ; la V23 retenait 3,50 %).","links":[["Page produit MH","https://www.malakoffhumanis.com/particuliers/epargne/peri-lfm"],["Tableau de frais LFM 12/2026","https://www.la-france-mutualiste.fr/sites/default/files/paragraph/files/2026-12/LFM%20PER%27FORM%20-%20Frais%20de%20contrat%20-%20122026.pdf"],["Analyse Good Value for Money 2026","https://news-assurances.com/epargne-2/analyse-contrats-assurance-vie/analyse-2026-good-value-for-money-caracteristiques-per-individuel-lfm-perform-de-france-mutualiste/016795648"],["Communiqué taux 2025","https://newsroom.malakoffhumanis.com/assets/communique-de-presse-rendements-fonds-en-euros-malakoff-humanis-0ae7d-63a59.html?dl=1"]]},{"id":"medicis","mh":true,"insurer":"Médicis · PER Médicis Multisupport","name":"PERIN Médicis","short":"Médicis","entry":0,"entryLocked":true,"transfer":0,"tiers":null,"fgE":0.75,"fgUC":0.75,"pil":0,"euro":4.0,"s":{"entry":"reseau","fgE":"officiel","fgUC":"officiel","pil":"officiel","euro":"officiel"},"perf":"Gestion pilotée 2025, à 20 ans de la retraite : prudent 9,98 %, équilibre 14,27 %, dynamique 18,37 % (Médicis, au 31/12/2025, avant application des frais prélevés sur le contrat). Les performances passées ne préjugent pas des performances futures.","note":"Vendu par le réseau AGE MH à 0 % de frais sur versements (le barème public de la brochure Médicis va jusqu'à 2,90 %). Frais de gestion 0,75 % sur fonds euros et UC (brochure Médicis de février 2026). Fonds euros 2025 : 4,00 % net (MH). Pas de supplément en gestion pilotée : le document Médicis « Frais et performances » de mars 2026 fixe les frais de gestion à 0,75 % maximum sur chaque support selon le règlement du plan, et ToutSurMesFinances relève 0,75 % en gestion libre comme en gestion pilotée (palmarès PER 2026).","links":[["Brochure Médicis","https://www.mutuelle-medicis.com/wp-content/uploads/2024/09/PER-multisupport-Print-Plaket-web-1.pdf"],["Performances 2025 Médicis","https://www.mutuelle-medicis.com/per-medicis-multisupport/"],["Frais et performances Médicis (mars 2026)","https://www.mutuelle-medicis.com/wp-content/uploads/2025/03/35-MED-MULTI-Frais-Performance-Financiere-web_au31122025.pdf"],["Palmarès PER 2026 (ToutSurMesFinances)","https://www.toutsurmesfinances.com/placements/top-per-2026-le-palmares-des-per-laureats.html"],["Page produit MH","https://www.malakoffhumanis.com/independants/epargne/perin-medicis/"]]},{"id":"generali","mh":false,"insurer":"Generali","name":"PER Generali Patrimoine","short":"Generali","entry":4.5,"entryLocked":false,"transfer":null,"tiers":null,"fgE":0.9,"fgUC":1.1,"pil":0.5,"euro":3.57,"s":{"entry":"officiel","fgE":"officiel","fgUC":"officiel","pil":"officiel","euro":"officiel"},"perf":"Generali ne publie pas les performances de la gestion horizon de ce contrat (Cleerly, Philtr). Repère : sur l'e-PER Generali, profil équilibré horizon retraite 2025 de 2,28 % à 3,86 % selon l'échéance (Altaprofits). Frais moyens des fonds en gestion horizon : 1,66 % à 1,74 % selon le profil (annexe 2026).","note":"Annexe frais officielle 2026 : 4,50 % maximum sur versements, 0,90 % sur fonds euros, 1,10 % sur UC, +0,50 % en gestion pilotée par horizon. Fonds euros 2025 : 3,57 % net en moyenne sur ce contrat (tableau officiel Generali des rendements 2025). Les 3,30 % du communiqué sont la moyenne de tous les PER Generali commercialisés.","links":[["Annexe frais 2026","https://www.generali.fr/sites/default/files-d8/2026-08/PER-GENERALI-PATRIMOINE.pdf"],["Rendements 2025 par contrat","https://www.generali.fr/sites/default/files-d8/2026-03/Taux-rendement-moyens-contrats-assurance-vie-capitalisation-retraite-2025.pdf"],["Communiqué taux 2025","https://www.generali.fr/actu/generali-strategie-diversification-2025-taux-pb/"]]},{"id":"axa","mh":false,"insurer":"AXA","name":"PER Ma Retraite","short":"AXA","entry":3.85,"entryLocked":false,"transfer":null,"tiers":null,"fgE":0.8,"fgUC":0.96,"pil":0,"euro":2.5,"s":{"entry":"secondaire","fgE":"secondaire","fgUC":"officiel","pil":"hypothese","euro":"officiel"},"perf":"Performances de la gestion horizon : non publiées par AXA.","note":"Frais sur versements ramenés de 4,85 % à 3,85 % maximum dans le tableau de frais AXA du 1er juin 2026 (relevé par Perlib et Ideel). 0,96 % sur UC (tableau officiel AXA 2026). 0,80 % sur fonds euros selon FranceTransactions. Supplément de gestion pilotée inconnu : 0 % retenu. Fonds euros 2025 : 2,50 % net (communiqué AXA France du 15 janvier 2026).","links":[["Page AXA PER","https://www.axa.fr/particuliers/epargne/epargne-retraite/PER.html"],["Communiqué taux 2025","https://www.axa.fr/particuliers/qui-sommes-nous/espace-presse/epargne-retraite/assurance-vie-rendements-2025.html"],["Tableau officiel UC 2026","https://media.axa.fr/content/dam/axa-fr/image/particuliers/epargne/documents-pdf/tableaux-performance/per/2026/pdf-TableauPacte-PerMaRetraite2026.pdf"],["Frais 2026 (Perlib)","https://perlib.fr/per/per-axa"],["Fiche FranceTransactions","https://www.francetransactions.com/per-plan-epargne-retraite-206/axa-ma-retraite-per.html"]]},{"id":"allianz","mh":false,"insurer":"Allianz","name":"PER Horizon","short":"Allianz","entry":4.8,"entryLocked":false,"transfer":null,"tiers":null,"fgE":0.85,"fgUC":0.85,"pil":0,"euro":2.08,"s":{"entry":"officiel","fgE":"officiel","fgUC":"officiel","pil":"secondaire","euro":"secondaire"},"perf":"Performances de la gestion horizon : non communiquées (Cleerly).","note":"Annexe frais officielle : 4,80 % maximum sur versements, 0,85 % maximum sur fonds euros et sur UC. Gestion pilotée sans supplément, selon l'annexe relevée par Florish. Fonds euros 2025 : entre 2 % et 3 % (communiqué Allianz du 23 janvier 2026), sans moyenne publiée ; 2,08 % retenu selon Idéal Investisseur. Bonification Allianz+ 2026 sous conditions non intégrée.","links":[["Annexe frais","https://www.allianz.fr/content/dam/onemarketing/azfr/common/particuliers/assurance-vie-et-retraite/pdf/Allianz_PER_Horizon_01_2025.pdf"],["Communiqué taux 2025","https://newsroom.allianz.fr/les-contrats-depargne-allianz-france-enregistrent-des-performances-solides-et-durables-en-2025/"],["Frais (Florish)","https://www.florish.fr/per/articles/per-allianz-avis"],["Fiche Idéal Investisseur","https://www.ideal-investisseur.fr/per-plan-epargne-retraite/allianz-horizon-65.html"]]},{"id":"ag2r","mh":false,"insurer":"AG2R La Mondiale","name":"Signature Retraite","short":"AG2R LM","entry":2.5,"entryLocked":false,"transfer":null,"tiers":[[40000,2.5],[80000,2.0],[null,1.5]],"fgE":0.84,"fgUC":0.84,"pil":0,"euro":2.6,"s":{"entry":"secondaire","fgE":"secondaire","fgUC":"secondaire","pil":"hypothese","euro":"hypothese"},"perf":"Contrat lancé le 5 octobre 2026 : aucun historique.","note":"Frais sur versements dégressifs : 2,5 % jusqu'à 40 000 € versés, 2 % jusqu'à 80 000 €, 1,5 % au-delà (appliqués par tranche de cumul). Frais de gestion 0,84 % sur fonds euros et UC, hors frais des supports (presse spécialisée). Supplément de gestion pilotée inconnu : 0 % retenu. Pas encore de taux servi : 2,60 % = taux 2025 du fonds euros des PER AG2R en gestion libre, retenu comme hypothèse (3 % en gestion pilotée à horizon selon MoneyVox).","links":[["Annonce AG2R","https://www.ag2rlamondiale.fr/groupe/actualite-ag2r-la-mondiale-lance-signature-retraite-le-plan-d-epargne-retraite-individuel-nouvelle-generation-qui-s-adapte-a-chaque-parcours-de-vie"],["Frais (ToutSurMesFinances)","https://www.toutsurmesfinances.com/actualites/?p=2367"]]},{"id":"swisslife","mh":false,"insurer":"Swiss Life","name":"SwissLife PER Individuel","short":"Swiss Life","entry":4.75,"entryLocked":false,"transfer":null,"tiers":null,"fgE":0.65,"fgUC":0.96,"pil":0,"euro":2.17,"s":{"entry":"officiel","fgE":"officiel","fgUC":"officiel","pil":"officiel","euro":"officiel"},"perf":"Swiss Life ne publie pas les performances de sa gestion pilotée (Cleerly).","note":"4,75 % sur versements, 0,65 % sur fonds euros et 0,96 % sur UC, mêmes frais en gestion pilotée par horizon donc pas de supplément (annexe frais officielle d'avril 2026). Rendement net moyen 2025 de 2,17 % sur le fonds euros (tableau officiel des performances 2025).","links":[["Annexe frais 2026","https://www.swisslife.fr/content/dam/france/annexes-frais/non-partenaires/produits-sl-2026/Annexe%20Frais%20-%20SwissLife%20PER%20Individuel.pdf"],["Performances 2025","https://www.swisslife.fr/content/dam/france/swisslife/Performances%202025%20des%20contrats%20SwissLife%20Assurance%20Retraite.pdf"]]}],"market":{"label":"Moyennes 2025 des gestions profilées PER, nettes de frais (Good Value for Money)","prudent":4.21,"equilibre":5.39,"dynamique":5.93}}</script>
+<script>
+"use strict";
+/* =================== Données =================== */
+const EMBEDDED = JSON.parse(document.getElementById("embeddedData").textContent);
+const LS_KEY = "perin-mh-data";
+let DATA = EMBEDDED, IMPORTED = false;
+function validData(d){
+  return d && d.schema===EMBEDDED.schema && typeof d.date==="string" && Array.isArray(d.contracts) && d.contracts.length>=2
+    && d.contracts.every(c=>c.id && c.name && ["entry","fgE","fgUC","pil","euro"].every(k=>typeof c[k]==="number" && isFinite(c[k])))
+    && d.contracts.some(c=>c.mh) && d.contracts.some(c=>!c.mh);
+}
+try{ const raw=null; if(raw){ const d=JSON.parse(raw); if(validData(d) && d.date>=EMBEDDED.date){ DATA=d; IMPORTED=true; } } }catch(e){}
+
+let BY = {};
+const CUSTOM={id:"custom",custom:true,mh:false,insurer:"saisie libre",name:"Autre contrat",short:"Autre contrat",entry:0,entryLocked:false,transfer:null,tiers:null,fgE:0,fgUC:0,pil:0,euro:0,s:{entry:"asaisir",fgE:"asaisir",fgUC:"asaisir",pil:"asaisir",euro:"asaisir"},perf:"Contrat saisi à la main : aucune donnée de référence.",note:"Contrat non enregistré dans le comparateur. Saisis ses frais et son taux à partir de son annexe de frais et de ses documents officiels.",links:[]};
+function indexData(){ BY={}; DATA.contracts=DATA.contracts.filter(c=>!c.custom).concat([CUSTOM]); DATA.contracts.forEach(c=>BY[c.id]=c); }
+indexData();
+
+/* =================== Utilitaires =================== */
+const $=id=>document.getElementById(id);
+const NB=" ";
+const STAT={officiel:"Officiel",secondaire:"Non officiel",hypothese:"Hypothèse",edit:"Modifié",saisi:"Saisi",asaisir:"À saisir",fixe:"Réseau AGE",reseau:"Réseau AGE"};
+const FREQ={12:"mois",4:"trimestre",2:"semestre",1:"an"};
+const PROF={prudent:[0.40,0.10],equilibre:[0.70,0.25],dynamique:[0.90,0.40]};
+const PROF_LBL={prudent:"prudent",equilibre:"équilibré",dynamique:"dynamique"};
+const FEE_COL=["#5514C7","#008275","#E79A00"];
+const FEE_LBL=["Frais sur versements","Gestion fonds euros","Gestion UC et pilotage"];
+function num(v){ const n=parseFloat(String(v).replace(/[\s  €%]/g,"").replace(",",".")); return isFinite(n)?n:NaN; }
+function val(id){ const n=num($(id).value); return isFinite(n)?n:0; }
+function eur(n){ return Math.round(n).toLocaleString("fr-FR").replace(/[  ]/g,NB)+NB+"€"; }
+function eurS(n){ const r=Math.round(n); return (r>0?"+":r<0?"−":"")+eur(Math.abs(r)); }
+function keur(n){ return Math.round(n/1000).toLocaleString("fr-FR")+NB+"k€"; }
+function pc(x,d=2){ return x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d})+NB+"%"; }
+function pin(x){ return x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function pt(x){ return (x>=0?"+":"−")+Math.abs(x).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+NB+"pt"; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function badge(s){ return s?`<span class="b b-${s}">${STAT[s]}</span>`:""; }
+function linksHtml(a){ return (a||[]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · "); }
+function toast(m){ const t=$("toast"); t.textContent=m; t.style.opacity=1; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.opacity=0,2600); }
+function fmtDate(iso){ const [y,m,d]=iso.split("-"); return `${d}/${m}/${y}`; }
+
+/* =================== État =================== */
+const ov={};                 // valeurs modifiées, par contrat
+let mhId=null, coId=null;
+function eff(id){
+  const c=BY[id]; const o=ov[id]||{};
+  return {...c, entry:o.entry??c.entry, fgE:o.fgE??c.fgE, fgUC:o.fgUC??c.fgUC, pil:o.pil??c.pil, euro:o.euro??c.euro,
+          useTiers: c.tiers ? (o.useTiers??true) : false};
+}
+function scen(){
+  const mode=$("mode").value;
+  return {A:Math.max(0,val("amount")), P:Math.max(0,val("periodic")), F:+$("freq").value,
+          Y:Math.min(45,Math.max(1,Math.round(val("years"))||1)), kind:$("kind").value, mode,
+          uc:Math.min(100,Math.max(0,val("ucPct")))/100, prof:$("profile").value,
+          euroMode:$("euroMode").value, gE:val("grossE")/100, gU:val("grossU")/100};
+}
+
+/* =================== Moteur =================== */
+function entryFee(c, amount, cumBefore, kind){
+  if(amount<=0) return 0;
+  if(kind==="transfer" && c.transfer!=null) return amount*c.transfer/100;
+  if(c.tiers && c.useTiers){
+    let fee=0, lo=0;
+    for(const [capRaw,rate] of c.tiers){ const cap=capRaw==null?Infinity:capRaw;
+      const a=Math.max(cumBefore,lo), b=Math.min(cumBefore+amount,cap); if(b>a) fee+=(b-a)*rate/100; lo=cap; }
+    return fee;
+  }
+  return amount*c.entry/100;
+}
+function ucShare(h, tRem){
+  if(h.mode==="euros") return 0;
+  if(h.mode==="libre") return h.uc;
+  const [s0,s1]=PROF[h.prof]; if(tRem>=10) return s0; return s1+(s0-s1)*Math.max(0,tRem)/10;
+}
+function rateE(c,h,noFee){
+  if(h.euroMode==="servi") return noFee ? (1+c.euro/100)/(1-c.fgE/100)-1 : c.euro/100;
+  return noFee ? h.gE : (1+h.gE)*(1-c.fgE/100)-1;
+}
+function rateU(c,h,noFee){ const f=c.fgUC+(h.mode==="pilote"?c.pil:0); return noFee? h.gU : (1+h.gU)*(1-f/100)-1; }
+function simulate(h,c,o={}){
+  const F=h.F, n=Math.round(F*h.Y), d=o.delta||0;
+  const rE=rateE(c,h,o.noEuro)+d, rU=rateU(c,h,o.noUC)+d;
+  const pE=Math.pow(1+rE,1/F)-1, pU=Math.pow(1+rU,1/F)-1;
+  let cum=0, fees=0, C;
+  const f0=o.noEntry?0:entryFee(c,h.A,0,h.kind); fees+=f0; cum+=h.A; C=h.A-f0;
+  const years=[{y:0,C,paid:cum}];
+  for(let k=1;k<=n;k++){
+    const u=ucShare(h, h.Y-(k-1)/F);
+    C*=1+(1-u)*pE+u*pU;
+    if(h.P>0){ const f=o.noEntry?0:entryFee(c,h.P,cum,"versement"); fees+=f; cum+=h.P; C+=h.P-f; }
+    if(k%F===0) years.push({y:k/F,C,paid:cum});
+  }
+  return {final:C, paid:cum, fees, years};
+}
+function bisect(fn,target,lo,hi){
+  if(fn(lo)>target || fn(hi)<target) return NaN;
+  for(let i=0;i<80;i++){ const m=(lo+hi)/2; if(fn(m)>target) hi=m; else lo=m; }
+  return (lo+hi)/2;
+}
+function fvFlat(h,r){ const n=Math.round(h.F*h.Y), p=Math.pow(1+r,1/h.F)-1; let C=h.A; for(let k=1;k<=n;k++){ C*=1+p; C+=h.P; } return C; }
+function realYield(h,final){ return bisect(r=>fvFlat(h,r),final,-0.5,1); }
+function analyse(h,c){
+  const full=simulate(h,c), a=simulate(h,c,{noEntry:1}), b=simulate(h,c,{noEntry:1,noUC:1}), g=simulate(h,c,{noEntry:1,noUC:1,noEuro:1});
+  const costs=[a.final-full.final, g.final-b.final, b.final-a.final];   // versements, euros, UC
+  return {...full, costs, totalCost:g.final-full.final, gross:g.final, ry:realYield(h,full.final)};
+}
+
+/* =================== Cartes contrat =================== */
+const FIELDS=[["entry","Versements","%"],["fgE","Gestion €","%/an"],["fgUC","Gestion UC","%/an"],["pil","Pilotage","+%/an"],["euro","Fonds € 2025","%"]];
+function cardHtml(side){
+  const isMH=side==="mh", id=isMH?mhId:coId, c=eff(id), ref=BY[id];
+  const opts=DATA.contracts.filter(x=>!!x.mh===isMH).map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${x.custom?"Autre contrat (saisie libre)":esc(x.name)+" · "+esc(x.insurer)}</option>`).join("");
+  const h=scen();
+  const pm=FIELDS.map(([k,lbl,u])=>{
+    const locked = k==="entry" && ref.entryLocked;
+    const tiersOn = k==="entry" && c.useTiers;
+    const edited = ov[id] && ov[id][k]!=null && (ref.custom || Math.abs(ov[id][k]-ref[k])>1e-9);
+    const off = (k==="pil" && h.mode!=="pilote") || (k==="fgUC" && h.mode==="euros") || (k==="euro" && h.euroMode!=="servi");
+    const st = locked?"fixe":edited?(ref.custom?"saisi":"edit"):(ref.s||{})[k];
+    const v = tiersOn ? "barème" : pin(c[k]);
+    return `<div class="pm ${locked?"locked":""} ${edited?"edited":""} ${off?"off":""}" title="${off?"Non utilisé dans ce scénario":""}">
+      <label for="${side}-${k}">${lbl}</label>
+      <div class="v"><input id="${side}-${k}" data-side="${side}" data-k="${k}" inputmode="decimal" value="${v}" ${locked||tiersOn?"readonly":""} aria-label="${lbl}"><span class="u">${u}</span></div>
+      <div class="st">${badge(st)}</div></div>`;
+  }).join("");
+  const anyEdit = ov[id] && Object.keys(ov[id]).length>0;
+  const tiers = ref.tiers ? `<label class="tiers"><input type="checkbox" data-tiers="${side}" ${c.useTiers?"checked":""}><span>Barème dégressif : ${ref.tiers.map(([cap,r],i)=>`${pc(r,1)} ${cap==null?"au-delà":"jusqu'à "+eur(cap)}`).join(", ")} (décocher pour un taux unique)</span></label>` : `<span>${ref.custom?"Saisis les frais et le taux à partir de l'annexe de frais du contrat. Un champ laissé à 0 compte pour 0.":ref.transfer===0?"Transferts entrants sans frais.":""}</span>`;
+  return `<div class="ct-top"><span class="ct-who">${isMH?"Malakoff Humanis":"Concurrent"}</span></div>
+    <div class="ct-top"><select class="pick" data-pick="${side}" aria-label="Contrat">${opts}</select></div>${ref.custom?`<div class="ct-top"><input data-cname="1" type="text" maxlength="60" value="${esc(ref.name==="Autre contrat"?"":ref.name)}" placeholder="Assureur et nom du contrat" aria-label="Nom du contrat saisi" style="flex:1;min-width:0;border:1px solid var(--line-2);border-radius:10px;padding:8px 11px;font-size:15px;font-weight:700;background:#fff"></div>`:""}
+    <div class="params">${pm}</div>
+    <div class="ct-foot">${tiers}<span style="display:flex;gap:12px;align-items:center"><button class="linkbtn" type="button" data-reset="${side}" style="display:${anyEdit?"inline":"none"}">Rétablir</button>
+      <details class="src" data-src="${side}"><summary>Sources</summary></details></span></div>
+    <div class="ct-note" data-note="${side}" style="display:none">${esc(ref.note)}<br>${linksHtml(ref.links)}</div>`;
+}
+function renderCards(){
+  $("cardMH").innerHTML=cardHtml("mh"); $("cardCO").innerHTML=cardHtml("co");
+  document.querySelectorAll("[data-cname]").forEach(i=>i.addEventListener("input",()=>{ const v=i.value.trim()||"Autre contrat"; CUSTOM.name=v; CUSTOM.short=v.length>20?v.slice(0,19)+"…":v; compute(); }));
+  document.querySelectorAll("[data-pick]").forEach(s=>s.addEventListener("change",()=>{ if(s.dataset.pick==="mh") mhId=s.value; else coId=s.value; renderAll(); }));
+  document.querySelectorAll(".pm input").forEach(inp=>{
+    inp.addEventListener("input",()=>{ const id=inp.dataset.side==="mh"?mhId:coId, k=inp.dataset.k, n=num(inp.value);
+      if(!isFinite(n)) return; (ov[id]=ov[id]||{})[k]=n; markEdited(inp,id,k); compute(); });
+    inp.addEventListener("blur",()=>{ if(!inp.readOnly){ const n=num(inp.value); if(isFinite(n)) inp.value=pin(n); } });
+  });
+  document.querySelectorAll("[data-tiers]").forEach(cb=>cb.addEventListener("change",()=>{ const id=cb.dataset.tiers==="mh"?mhId:coId; (ov[id]=ov[id]||{}).useTiers=cb.checked; renderAll(); }));
+  document.querySelectorAll("[data-reset]").forEach(b=>b.addEventListener("click",()=>{ const id=b.dataset.reset==="mh"?mhId:coId; delete ov[id]; renderAll(); }));
+  document.querySelectorAll("[data-src]").forEach(d=>d.addEventListener("toggle",()=>{ document.querySelector(`[data-note="${d.dataset.src}"]`).style.display=d.open?"block":"none"; }));
+}
+function markEdited(inp,id,k){ const box=inp.closest(".pm"); const ed=!!BY[id].custom||Math.abs(ov[id][k]-BY[id][k])>1e-9; box.classList.toggle("edited",ed); box.querySelector(".st").innerHTML=badge(ed?(BY[id].custom?"saisi":"edit"):(BY[id].s||{})[k]);
+  const any=Object.entries(ov[id]).some(([kk,v])=>kk==="useTiers"?v!==true:Math.abs(v-BY[id][kk])>1e-9); const rb=inp.closest(".ct").querySelector("[data-reset]"); if(rb) rb.style.display=any?"inline":"none"; }
+
+/* =================== Calcul et rendu =================== */
+function scenarioUI(h){
+  $("libreBox").style.display=h.mode==="libre"?"inline":"none";
+  $("piloteBox").style.display=h.mode==="pilote"?"inline":"none";
+  $("ucHyp").style.display=h.mode==="euros"?"none":"inline";
+  $("grossBox").style.display=h.euroMode==="brut"?"inline":"none";
+  const m=DATA.market||{};
+  let hint = `${eur(h.A+h.P*h.F*h.Y)} versés au total.`;
+  if(h.mode==="pilote"){ const [s0,s1]=PROF[h.prof]; hint+=` Trajectoire type identique pour tous : ${Math.round(s0*100)} % d'UC tant que la retraite est à plus de 10 ans, puis ${Math.round(s1*100)} % au terme.`; }
+  if(h.mode!=="euros" && m.equilibre) hint+=` Repère : en 2025, les gestions profilées PER ont rapporté en moyenne ${pc(m.prudent)} (prudent), ${pc(m.equilibre)} (équilibré) et ${pc(m.dynamique)} (dynamique), nets de tous frais (Good Value for Money).`;
+  $("scenarioHint").textContent=hint;
+}
+function renderAll(){ renderCards(); compute(); }
+function compute(){
+  const h=scen(); scenarioUI(h);
+  // griser les paramètres non utilisés sans reconstruire les cartes
+  document.querySelectorAll(".pm input").forEach(inp=>{ const k=inp.dataset.k; const off=(k==="pil"&&h.mode!=="pilote")||(k==="fgUC"&&h.mode==="euros")||(k==="euro"&&h.euroMode!=="servi"); inp.closest(".pm").classList.toggle("off",off); });
+  const mh=eff(mhId), co=eff(coId);
+  if(h.A<=0 && h.P<=0){ $("verdict").innerHTML=`<div class="k" style="grid-column:1/-1"><div class="k-v" style="font-size:22px">Saisis un montant de départ ou des versements programmés.</div></div>`; return; }
+  const M=analyse(h,mh), C=analyse(h,co);
+  const gap=M.final-C.final, gapPct=C.final>0?gap/C.final*100:0;
+  const delta=bisect(d=>simulate(h,co,{delta:d}).final, M.final, -0.15, 0.3);
+  const feeGap=C.totalCost-M.totalCost;
+
+  $("verdict").innerHTML=`
+    <div class="k"><div class="k-l">${gap>=0?"Capital en plus chez MH":"Capital en moins chez MH"} à ${h.Y} ans</div>
+      <div class="k-v ${gap>=0?"pos":"neg"}">${eurS(gap)}</div>
+      <div class="k-s">${eur(M.final)} avec ${esc(mh.short)} contre ${eur(C.final)} avec ${esc(co.short)}, soit <b>${(gapPct>=0?"+":"−")+Math.abs(gapPct).toLocaleString("fr-FR",{maximumFractionDigits:1})+NB+"%"}</b></div></div>
+    <div class="k"><div class="k-l">Frais sur la durée</div>
+      <div class="k-v">${eur(M.totalCost)} <span style="font-size:15px;color:#C3CCDA">vs</span> ${eur(C.totalCost)}</div>
+      <div class="k-s">capital perdu à cause des frais, ${esc(mh.short)} puis ${esc(co.short)}</div></div>
+    <div class="k"><div class="k-l">Surperformance exigée</div>
+      <div class="k-v">${isFinite(delta)?pt(delta*100)+" /an":"n.d."}</div>
+      <div class="k-s">${isFinite(delta)?(delta>0?`${esc(co.short)} devrait faire mieux que prévu chaque année, sur toute l'épargne, pour égaler MH`:`${esc(co.short)} garde de l'avance même avec cette marge`):"hors plage de calcul"}</div></div>
+    <div class="k"><div class="k-l">Rendement réel du client</div>
+      <div class="k-v">${pc(M.ry*100)} <span style="font-size:15px;color:#C3CCDA">vs</span> ${pc(C.ry*100)}</div>
+      <div class="k-s">par an sur chaque euro versé, tous frais compris</div></div>`;
+
+  const vers=[h.A>0?`${eur(h.A)} ${h.kind==="transfer"?"transférés":"au départ"}`:"", h.P>0?`${eur(h.P)} par ${FREQ[h.F]}`:""].filter(Boolean).join(" puis ");
+  const gest = h.mode==="euros"?"sur le fonds euros":h.mode==="libre"?`avec ${Math.round(h.uc*100)} % d'unités de compte`:`en gestion pilotée, profil ${PROF_LBL[h.prof]}`;
+  $("pitch").innerHTML=`<p class="eyebrow">L'argument en une phrase</p>`+(gap>=0
+    ? `Avec ${vers} pendant ${h.Y} ans ${gest}, votre client garde <b>${eur(gap)} de plus</b> à la retraite chez Malakoff Humanis. Chez ${esc(co.short)}, les frais lui coûteraient <b>${eur(C.totalCost)}</b> contre ${eur(M.totalCost)} chez nous${isFinite(delta)&&delta>0?`, et il faudrait que ${esc(co.short)} rapporte <b>${pt(delta*100)} de plus chaque année</b> pour combler l'écart`:""}.`
+    : `Dans ce scénario, ${esc(co.short)} produit <b>${eur(-gap)} de plus</b> que ${esc(mh.short)} à ${h.Y} ans. Vérifie les frais saisis (taux négociés) et le contrat MH retenu.`);
+
+  renderChart(h,M,C,mh,co);
+  renderFees(h,M,C,mh,co);
+  renderBars(h,M);
+  renderFiches();
+  $("yearTable").innerHTML=`<thead><tr><th>Année</th><th>Versé cumulé</th><th>${esc(mh.short)}</th><th>${esc(co.short)}</th><th>Écart MH</th></tr></thead><tbody>`
+    + M.years.map((y,i)=>{ const g=y.C-C.years[i].C; return `<tr><td>${y.y===0?"Départ":"Fin d'année "+y.y}</td><td>${eur(y.paid)}</td><td>${eur(y.C)}</td><td>${eur(C.years[i].C)}</td><td style="font-weight:700;color:${g>=0?"var(--green)":"var(--red)"}">${eurS(g)}</td></tr>`; }).join("")+`</tbody>`;
+  $("printHyp").innerHTML=`<p class="eyebrow">Scénario</p><p style="margin:0">${esc(vers)} pendant ${h.Y} ans, ${esc(gest)}. Fonds euros : ${h.euroMode==="servi"?"taux 2025 servis":"rendement brut commun "+pc(h.gE*100)}${h.mode!=="euros"?`, UC : ${pc(h.gU*100)} par an`:""}. ${esc(mh.name)} contre ${esc(co.name)}. Données au ${fmtDate(DATA.date)}.</p>`;
+}
+
+/* ---------- graphique capital ---------- */
+let last=null;
+function niceMax(v){ const p=Math.pow(10,Math.floor(Math.log10(v))); const m=v/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; }
+function renderChart(h,M,C,mh,co){
+  last={h,M,C,mh,co};
+  const W=Math.max(300,$("chartWrap").clientWidth||700), narrow=W<560, H=Math.round(Math.min(480,Math.max(300,W*0.62)));
+  const m={l:narrow?42:52,r:narrow?84:110,t:12,b:30}, iw=W-m.l-m.r, ih=H-m.t-m.b, Y=M.years.length-1;
+  const topV=Math.max(M.final,C.final,1)*1.04, lowV=Math.max(0,Math.min(...M.years.map(d=>Math.min(d.C,d.paid)),...C.years.map(d=>d.C)));
+  const stepV=niceMax(Math.max(topV-lowV,1)/6), minV=Math.floor(lowV/stepV)*stepV, nT=Math.max(1,Math.ceil((topV-minV)/stepV)), maxV=minV+nT*stepV;
+  const x=i=>m.l+(Y?i/Y*iw:0), y=v=>m.t+ih-(v-minV)/(maxV-minV)*ih, yl=v=>v===0?"0":stepV%1000===0?keur(v):eur(v);
+  const pM=M.years.map((d,i)=>[x(i),y(d.C)]), pC=C.years.map((d,i)=>[x(i),y(d.C)]), pP=M.years.map((d,i)=>[x(i),y(d.paid)]);
+  const path=p=>p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)).join("");
+  let g="";
+  for(let i=0;i<=nT;i++){ const v=minV+stepV*i, yy=y(v); g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${yy}" y2="${yy}" stroke="${i?"#ECEEF2":"#B8C0CD"}"/><text x="${m.l-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#6B7689">${yl(v)}</text>`; }
+  const lw=narrow?26:46, step=[1,2,5,10].find(s=>Math.ceil(Y/s)<=Math.max(2,Math.floor(iw/lw)))||10;
+  const xl=i=>i===0?"0":narrow?String(i):i+" an"+(i>1?"s":"");
+  for(let i=0;i<=Y;i+=step){ if(i && Y%step && Y-i<step*0.6) continue; g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#6B7689">${xl(i)}</text>`; }
+  if(Y%step) g+=`<text x="${x(Y)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#6B7689">${xl(Y)}</text>`;
+  const area=path(pM)+pC.slice().reverse().map(q=>"L"+q[0].toFixed(1)+","+q[1].toFixed(1)).join("")+"Z";
+  let a=pM[Y][1], b=pC[Y][1]; if(Math.abs(a-b)<30){ const mid=(a+b)/2, s=a<=b?-1:1; a=mid+s*15; b=mid-s*15; }
+  const lab=(yy,n,v,dotY,col)=>`<circle cx="${m.l+iw}" cy="${dotY}" r="4.5" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${m.l+iw+10}" y="${yy-2}" font-size="11.5" font-weight="700" fill="#1A283E">${esc(n)}</text><text x="${m.l+iw+10}" y="${yy+12}" font-size="11.5" fill="#46536A">${eur(v)}</text>`;
+  const gd=M.final-C.final, gy1=pM[Y][1], gy2=pC[Y][1], gx=m.l+iw-14, gcol=gd>=0?"#E5250C":"#1A283E";
+  const gapMark=`<text x="${m.l+14}" y="${m.t+24}" font-size="11" font-weight="700" letter-spacing=".6" fill="#6B7689">${gd>=0?"CAPITAL EN PLUS CHEZ MH":"CAPITAL EN MOINS CHEZ MH"} À ${Y} AN${Y>1?"S":""}</text><text x="${m.l+14}" y="${m.t+(narrow?50:58)}" font-size="${narrow?24:32}" font-weight="800" fill="${gcol}">${eurS(gd)}</text>`+(minV>0?`<text x="${m.l+iw-8}" y="${m.t+ih-8}" text-anchor="end" font-size="11" fill="#6B7689">Axe à partir de ${eur(minV)}</text>`:"");
+  $("chart").setAttribute("viewBox",`0 0 ${W} ${H}`);
+  $("chart").innerHTML=g
+    +`<path d="${path(pP)}" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="2 4"/>`
+    +`<path d="${area}" fill="${M.final>=C.final?"#E5250C":"#1A283E"}" fill-opacity=".10"/>`
+    +`<path d="${path(pC)}" fill="none" stroke="#1A283E" stroke-width="2" stroke-dasharray="6 4"/>`
+    +`<path d="${path(pM)}" fill="none" stroke="#E5250C" stroke-width="2.5"/>`
+    +lab(a,mh.short,M.final,pM[Y][1],"#E5250C")+lab(b,co.short,C.final,pC[Y][1],"#1A283E")+gapMark
+    +`<g id="hv" style="display:none"><line id="hvL" y1="${m.t}" y2="${m.t+ih}" stroke="#1A283E" stroke-opacity=".3"/><circle id="hvM" r="5" fill="#E5250C" stroke="#fff" stroke-width="2"/><circle id="hvC" r="5" fill="#1A283E" stroke="#fff" stroke-width="2"/></g>`
+    +`<rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  $("legend").innerHTML=`<span><i class="lg-line"></i>${esc(mh.short)}</span><span><i class="lg-line co"></i>${esc(co.short)}</span><span><i class="lg-line" style="border-top:1.5px dotted #9AA3B2"></i>Versé cumulé</span>`;
+  const tip=$("tip");
+  const mv=ev=>{ const r=$("chart").getBoundingClientRect(), sx=W/r.width, px=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*sx;
+    const i=Math.max(0,Math.min(Y,Math.round((px-m.l)/iw*Y)));
+    $("hv").style.display=""; ["hvL"].forEach(id=>{ $(id).setAttribute("x1",x(i)); $(id).setAttribute("x2",x(i)); });
+    $("hvM").setAttribute("cx",x(i)); $("hvM").setAttribute("cy",pM[i][1]); $("hvC").setAttribute("cx",x(i)); $("hvC").setAttribute("cy",pC[i][1]);
+    const A=M.years[i], B=C.years[i], d=A.C-B.C;
+    tip.innerHTML=`<div class="h">${i?"Fin d'année "+i:"Au départ"}</div><div class="r"><span><i class="sw" style="background:#E5250C"></i>${esc(mh.short)}</span><b>${eur(A.C)}</b></div><div class="r"><span><i class="sw" style="background:#1A283E"></i>${esc(co.short)}</span><b>${eur(B.C)}</b></div><div class="r g"><span>Écart MH</span><b style="color:${d>=0?"var(--green)":"var(--red)"}">${eurS(d)}</b></div><div class="r"><span>Versé cumulé</span><b>${eur(A.paid)}</b></div>`;
+    const tx=x(i)/sx, tw=tip.offsetWidth||210; tip.style.left=Math.min(r.width-tw-4,Math.max(4,tx+(tx>r.width/2?-tw-14:14)))+"px"; tip.style.top=Math.max(0,Math.min(pM[i][1],pC[i][1])/sx-20)+"px"; tip.style.opacity=1; };
+  $("hit").addEventListener("mousemove",mv); $("hit").addEventListener("touchmove",mv,{passive:true});
+  $("hit").addEventListener("mouseleave",()=>{ $("hv").style.display="none"; tip.style.opacity=0; });
+}
+
+/* ---------- coût des frais ---------- */
+function renderFees(h,M,C,mh,co){
+  const max=Math.max(M.totalCost,C.totalCost,1);
+  const row=(c,R,isMH)=>{
+    const segs=R.costs.map((v,i)=>v>0.5?`<i style="width:${(v/max*100).toFixed(2)}%;background:${FEE_COL[i]}" title="${FEE_LBL[i]} : ${eur(v)}"></i>`:"").join("");
+    return `<div><div class="fee-name"><span><i class="sw" style="background:${isMH?"var(--red)":"var(--navy)"};margin-right:6px"></i>${esc(c.name)}</span><span class="tot">${eur(R.totalCost)}</span></div>
+      <div class="fee-bar">${segs||'<i style="width:100%;background:#EEF0F3"></i>'}</div>
+      <div class="fee-det">${R.costs.map((v,i)=>`<span><i class="sw" style="background:${FEE_COL[i]}"></i>${FEE_LBL[i]} <b>${eur(v)}</b></span>`).join("")}</div></div>`;
+  };
+  $("feeLegend").innerHTML="";
+  $("fees").innerHTML=row(mh,M,true)+row(co,C,false);
+  const share=C.totalCost>0?C.costs[0]/C.totalCost*100:0;
+  const big=C.costs.indexOf(Math.max(...C.costs));
+  $("feeMsg").innerHTML = C.totalCost>M.totalCost
+    ? `Les frais coûtent <b>${eur(C.totalCost-M.totalCost)} de plus</b> chez ${esc(co.short)}. Premier poste : <b>${FEE_LBL[big].toLowerCase()}</b> (${eur(C.costs[big])}).${share>=30?` Les frais d'entrée pèsent à eux seuls ${Math.round(share)} % de la facture : c'est l'argument le plus simple à montrer.`:""}${h.euroMode==="servi"?" Les frais du fonds euros sont estimés à partir du taux servi.":""}`
+    : `${esc(co.short)} coûte moins cher en frais dans ce scénario (${eur(M.totalCost-C.totalCost)} d'écart). Vérifie les taux saisis.`;
+}
+
+/* ---------- panorama ---------- */
+function renderBars(h,M){
+  const rows=DATA.contracts.filter(c=>c.mh?c.id===mhId:(!c.custom||c.id===coId)).map(c=>{ const e=eff(c.id); const R=c.id===mhId?M:analyse(h,e); return {c:e,final:R.final,cost:R.totalCost}; }).sort((a,b)=>b.final-a.final);
+  const max=Math.max(...rows.map(r=>r.final));
+  $("bars").innerHTML=rows.map(r=>{ const isRef=r.c.id===mhId, sel=r.c.id===mhId||r.c.id===coId, d=M.final-r.final;
+    return `<button type="button" class="bar ${r.c.mh?"ismh":""} ${r.c.id===coId?"isco":""} ${sel?"sel":""}" data-id="${r.c.id}">
+      <span class="n">${esc(r.c.name)}<small>${esc(r.c.insurer)} · frais ${eur(r.cost)}</small></span>
+      <span class="t"><span class="f" style="width:${Math.max(1,r.final/max*100).toFixed(2)}%"></span></span>
+      <span class="val">${eur(r.final)}</span>
+      <span class="gap ${isRef?"ref":d<0?"bad":""}">${isRef?"référence":eurS(d)}</span></button>`; }).join("");
+  document.querySelectorAll(".bar").forEach(b=>b.addEventListener("click",()=>{ const c=BY[b.dataset.id]; if(c.mh) mhId=c.id; else coId=c.id; renderAll(); window.scrollTo({top:$("cardMH").getBoundingClientRect().top+scrollY-20,behavior:"smooth"}); }));
+  $("barsFoot").textContent=`Écart = capital du contrat MH retenu (${eff(mhId).short}) moins capital du contrat. Frais = capital perdu à cause des frais sur la durée.`;
+}
+
+/* ---------- fiches ---------- */
+function renderFiches(){
+  const cell=(c,k,txt)=>{ const ref=BY[c.id]; const ed=ov[c.id]&&ov[c.id][k]!=null&&(ref.custom||Math.abs(ov[c.id][k]-ref[k])>1e-9); return `<td>${txt}<br>${badge(ed?(ref.custom?"saisi":"edit"):(ref.s||{})[k])}</td>`; };
+  $("fiches").innerHTML=`<thead><tr><th>Contrat</th><th>Versements</th><th>Gestion €</th><th>Gestion UC</th><th>Pilotage</th><th>Fonds € 2025</th><th style="text-align:left">Performances pilotées et frais des fonds</th></tr></thead><tbody>`
+    + DATA.contracts.filter(r=>r.mh?r.id===mhId:(!r.custom||r.id===coId)).map(r=>{ const c=eff(r.id);
+      return `<tr class="${r.mh?"mhrow":""}"><td><b>${esc(r.name)}</b><br><span style="color:var(--muted)">${esc(r.insurer)}</span><br>${linksHtml(r.links)}</td>
+        ${cell(c,"entry",r.tiers&&c.useTiers?"2,50 → 1,50 %":pc(c.entry))}${cell(c,"fgE",pc(c.fgE))}${cell(c,"fgUC",pc(c.fgUC))}${cell(c,"pil","+"+pc(c.pil))}${cell(c,"euro",pc(c.euro))}
+        <td class="txt">${esc(r.perf||"")}</td></tr>`; }).join("")+`</tbody>`;
+}
+
+/* =================== Mise à jour des données =================== */
+function setDataTag(){
+  $("dataTag").textContent=(IMPORTED?"Mise à jour du ":"Données au ")+fmtDate(DATA.date);
+  $("dataTag").classList.toggle("imported",IMPORTED);
+  $("btnReset").style.display=IMPORTED?"inline":"none";
+}
+$("btnImport").addEventListener("click",()=>$("fileImport").click());
+$("fileImport").addEventListener("change",ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!validData(d)) throw new Error("format");
+      DATA=d; IMPORTED=true; indexData(); try{ localStorage.setItem(LS_KEY,JSON.stringify(d)); }catch(e){}
+      Object.keys(ov).forEach(k=>delete ov[k]); pickDefaults(); setDataTag(); renderAll(); toast(`Données du ${fmtDate(d.date)} chargées`);
+    }catch(e){ toast("Fichier non reconnu : utilise le fichier de mise à jour du comparateur PERIN."); } };
+  rd.readAsText(f); ev.target.value="";
+});
+$("btnReset").addEventListener("click",()=>{ try{ localStorage.removeItem(LS_KEY); }catch(e){} DATA=EMBEDDED; IMPORTED=false; indexData(); pickDefaults(); setDataTag(); renderAll(); toast("Données d'origine rétablies"); });
+function pickDefaults(){
+  if(!BY[mhId]) mhId=(DATA.contracts.find(c=>c.mh)||{}).id;
+  if(!BY[coId]) coId=(DATA.contracts.find(c=>!c.mh)||{}).id;
+}
+
+/* =================== Interactions scénario =================== */
+function fitInput(el){ el.style.width=Math.max(2,el.value.length+0.6)+"ch"; }
+["amount","periodic","years","ucPct","grossE","grossU"].forEach(id=>{
+  const el=$(id); fitInput(el);
+  el.addEventListener("input",()=>{ fitInput(el); compute(); });
+  el.addEventListener("blur",()=>{ const n=num(el.value); if(!isFinite(n)) return;
+    el.value = (id==="amount"||id==="periodic") ? Math.round(n).toLocaleString("fr-FR").replace(/[  ]/g," ") : (id==="grossE"||id==="grossU") ? pin(n) : String(Math.round(n));
+    fitInput(el); compute(); });
+});
+["kind","freq","mode","profile","euroMode"].forEach(id=>$(id).addEventListener("change",renderAll));
+let rz; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>last&&renderChart(last.h,last.M,last.C,last.mh,last.co),120); });
+addEventListener("beforeprint",()=>{ $("legalDetails").open=true; });
+
+mhId="lfm"; coId="generali"; pickDefaults(); setDataTag(); renderAll();
+</script>
+</body>
+</html>
