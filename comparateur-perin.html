@@ -32,6 +32,7 @@ a{color:var(--petrol)}
 .tag-data.imported{background:#FFF4D6;color:#8A5B00}
 .btn{border:1px solid var(--line-2);background:#fff;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700}
 .btn:hover{border-color:var(--navy)}
+.zone{border:1px solid var(--line-2);background:#fff;border-radius:9px;padding:6px 8px;font-size:12.5px;font-weight:700;max-width:230px}
 .linkbtn{border:0;background:none;padding:0;color:var(--petrol);font-weight:700;font-size:12px;text-decoration:underline}
 
 .wrap{max-width:1280px;margin:0 auto;padding:26px 28px 48px;display:flex;flex-direction:column;gap:20px}
@@ -186,6 +187,7 @@ details.more[open] summary::before{content:"▾ "}
 .print-only{display:none}
 
 @media (max-width:1100px){
+  .top-in{flex-wrap:wrap}.ttl{flex:1 1 320px}.acts{justify-content:flex-start}
   .duo{grid-template-columns:1fr}
   .verdict{grid-template-columns:1fr 1fr}
   .params{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -235,6 +237,7 @@ details.more[open] summary::before{content:"▾ "}
       <p>Fonds euros, unités de compte et gestion pilotée · capital à terme, coût des frais, rendement réel</p>
     </div>
     <div class="acts">
+      <select class="zone no-print" id="zone" aria-label="Votre zone"><option value="">Choisissez votre zone…</option><optgroup label="Hauts-de-France"><option value="alexandre-plataux">Alexandre Plataux · Mœuvres</option><option value="francis-lefebvre">Francis Lefebvre · Valenciennes</option><option value="julien-meskini">Julien Meskini · Saint-Nicolas</option></optgroup><optgroup label="Île-de-France"><option value="david-taieb">David Taieb · Boulogne-Billancourt</option><option value="johanna-raoulas">Johanna Raoulas · Asnières-sur-Seine</option><option value="louis-da-sylva">Louis Da Sylva · Garancières</option><option value="mathias-leblanc">Mathias Leblanc · Fontainebleau</option><option value="quentin-kazmierczak">Quentin Kazmierczak · Savigny-sur-Orge</option><option value="renaud-de-valon">Renaud de Valon · Paris</option><option value="thomas-demont">Thomas Demont · Châtenay-Malabry</option></optgroup><optgroup label="Grand Est"><option value="doran-ur">Doran Ur · Strasbourg</option><option value="karine-pogrzeba">Karine Pogrzeba · Vigny</option><option value="maurice-neff">Maurice Neff · Brumath</option><option value="steve-isler">Steve Isler · Saint-Avold</option><option value="vincent-ferry">Vincent Ferry · Lunéville</option></optgroup><optgroup label="Bourgogne-Franche-Comté"><option value="denis-blanquart">Denis Blanquart · Lavans-lès-Dole</option><option value="marion-peudpiece">Marion Peudpiece · Dijon</option><option value="nicolas-patron">Nicolas Patron · Dijon</option><option value="stephane-chevaux">Stéphane Chevaux · Dijon</option></optgroup><option value="__autre">Autre zone</option></select>
       <span class="tag tag-int">Usage interne</span>
       <span class="tag tag-data" id="dataTag">Données au …</span>
       <button class="btn no-print" type="button" id="btnImport" style="display:none" tabindex="-1" aria-hidden="true">Mettre à jour les données</button>
@@ -324,6 +327,7 @@ details.more[open] summary::before{content:"▾ "}
       <p><strong>Interdiction de diffusion externe.</strong> Cet outil est réservé à un usage interne. Il ne doit pas être communiqué, même partiellement, à un client ou à un tiers, ni utilisé comme support de présentation ou de prospection. Les résultats ne doivent pas être repris dans une communication externe.</p>
       <p><strong>Références de principe :</strong> Code des assurances, notamment articles L. 521-1 (informations et communications des distributeurs) et L. 132-27 (informations relatives à l'assurance-vie) ; recommandation ACPR 2015-R-01 relative aux communications à caractère publicitaire des contrats d'assurance-vie.</p>
     </details>
+    <p><strong>Suivi d'utilisation.</strong> L'utilisation de l'outil est comptabilisée par zone (date, zone choisie, contrats comparés, mode de gestion, durée, numéro d'appareil anonyme, commun avec la veille des créations) pour suivre son usage et l'améliorer. Les montants, les frais saisis et le nom d'un contrat saisi à la main ne sont pas enregistrés.</p>
     <div class="legal-check"><strong>Rappel :</strong> document de travail interne non destiné à la clientèle. Ne pas transférer ni diffuser à l'extérieur de l'organisation.</div>
   </section>
 </main>
@@ -656,6 +660,41 @@ let rz; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>last
 addEventListener("beforeprint",()=>{ $("legalDetails").open=true; });
 
 mhId="lfm"; coId="generali"; pickDefaults(); setDataTag(); renderAll();
+
+/* =================== Compteur d'utilisation =================== */
+(function(){
+  const LOG_URL="https://script.google.com/macros/s/AKfycbxkod-rsXcU3mQ9Fmu_6TIOg_21jwe9BknK4e2urNbTYYCt6_vxY2UywOj30iXP0VWM/exec";
+  const P=new URLSearchParams(location.search), zs=$("zone");
+  const ls={get(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }};
+  const has=v=>v&&[...zs.options].some(o=>o.value===v);
+  const pa=(P.get("agent")||"").replace(/^agent-/,""), perso=has(pa);
+  zs.value=perso?pa:has(ls.get("perin_zone"))?ls.get("perin_zone"):"";
+  const on=/^https?:/.test(location.protocol)&&P.get("test")!=="1";
+  function send(action){
+    try{
+      if(!on) return;
+      let id=ls.get("vc3_dev"); if(!id){ id=Math.random().toString(36).slice(2,8); ls.set("vc3_dev",id); }
+      const h=scen(), nom=x=>BY[x].custom?"Autre contrat (saisie libre)":BY[x].mh||BY[x].name.includes(BY[x].insurer)?BY[x].name:BY[x].insurer+" · "+BY[x].name;
+      const gestion=h.mode==="euros"?"Fonds euros":h.mode==="libre"?"Gestion libre":"Pilotée, "+PROF_LBL[h.prof];
+      fetch(LOG_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({outil:"perin",action,
+        zone:zs.value?zs.selectedOptions[0].textContent:"Non précisée",mh:nom(mhId),co:nom(coId),gestion,duree:h.Y,appareil:id,lien:perso?"personnel":"général"})}).catch(()=>{});
+    }catch(e){}
+  }
+  // Une ouverture par visite : envoyée dès que la zone est connue, au plus tard après 20 s ou en quittant la page
+  let opened=false; try{ opened=sessionStorage.getItem("perin_vu")==="1"; }catch(e){}
+  function ouvrir(){ if(opened) return; opened=true; try{ sessionStorage.setItem("perin_vu","1"); }catch(e){} send("Ouverture"); }
+  // Une comparaison : l'agent a modifié le scénario ou les contrats, puis s'est arrêté 8 s
+  const etat=()=>JSON.stringify([mhId,coId,scen(),ov]);
+  let vu=etat(), tm=null;
+  function comparer(){ clearTimeout(tm); tm=null; const e=etat(); if(e===vu) return; vu=e; ouvrir(); send("Comparaison"); }
+  const bouge=ev=>{ if(ev.target===zs) return; clearTimeout(tm); tm=setTimeout(comparer,8000); };
+  ["input","change","click"].forEach(t=>document.querySelector("main").addEventListener(t,bouge));
+  zs.addEventListener("change",()=>{ ls.set("perin_zone",zs.value); if(zs.value) ouvrir(); });
+  if(zs.value) ouvrir(); else setTimeout(ouvrir,20000);
+  const quitter=()=>{ ouvrir(); if(tm) comparer(); };
+  addEventListener("pagehide",quitter);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") quitter(); });
+})();
 </script>
 </body>
 </html>
