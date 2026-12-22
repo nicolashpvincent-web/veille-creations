@@ -70,6 +70,11 @@ label.f select,label.f input{display:block;width:100%;margin-top:4px;padding:8px
 .side select,.side textarea{width:100%;padding:6px 8px;border:1px solid #c4ced8;border-radius:7px;background:#fff;font-size:12.5px}
 .side textarea{resize:vertical;min-height:38px}
 .note{font-size:12px;color:var(--gris);margin-top:14px}
+.sf{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--trait);padding-top:7px;margin-top:1px}
+.sf a.btn{text-decoration:none;text-align:center;display:block}
+.sf .chk{text-align:center}
+.sf .ok{color:var(--vert);text-align:center}
+.sf .k{color:var(--gris)}
 #more{display:none;margin:8px auto 0}
 #tourBtn{position:fixed;right:18px;bottom:18px;z-index:900;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #tour{position:fixed;right:0;top:0;bottom:0;width:380px;max-width:100%;background:#fff;border-left:1px solid var(--trait);box-shadow:-4px 0 14px rgba(0,0,0,.15);z-index:1000;display:none;flex-direction:column}
@@ -140,7 +145,7 @@ label.f select,label.f input{display:block;width:100%;margin-top:4px;padding:8px
   </div>
 
   <div class="note">
-    Source : répertoire Sirene de l'Insee (établissements actifs créés sur la période, interrogés en direct), complété par l'Annuaire des entreprises pour les dirigeants, les comptes publiés et la convention collective déclarée. Le rattachement à une branche à partir du code d'activité est indicatif : seule la convention collective appliquée fait foi. L'âge du dirigeant est calculé à partir de l'année de naissance publiée au registre. L'angle d'approche est une piste à confirmer avec le dirigeant. Le suivi, les notes et la tournée sont enregistrés dans ce navigateur uniquement. L'utilisation de l'outil est comptabilisée par zone (date, zone, rayon, période, nombre de résultats) pour suivre son usage et l'améliorer ; le nom des entreprises consultées n'est pas enregistré.
+    Source : répertoire Sirene de l'Insee (établissements actifs créés sur la période, interrogés en direct), complété par l'Annuaire des entreprises pour les dirigeants, les comptes publiés et la convention collective déclarée. Le rattachement à une branche à partir du code d'activité est indicatif : seule la convention collective appliquée fait foi. L'âge du dirigeant est calculé à partir de l'année de naissance publiée au registre. L'angle d'approche est une piste à confirmer avec le dirigeant. Le suivi, les notes et la tournée sont enregistrés dans ce navigateur uniquement. Le bouton « Créer le lead Salesforce » ouvre une fiche préremplie dans votre session Salesforce : rien n'est créé tant que vous n'avez pas cliqué sur « Enregistrer », et vos notes de suivi n'y sont pas reprises. L'utilisation de l'outil est comptabilisée par zone (date, zone, rayon, période, nombre de résultats) pour suivre son usage et l'améliorer ; le nom des entreprises consultées n'est pas enregistré.
   </div>
 </main>
 
@@ -345,7 +350,7 @@ function makeRow(e,ctx){
   if(e.etablissementSiege){type=(dul&&Math.abs(new Date(date)-new Date(dul))<=45*DAY)?'creation':'transfert';}
   const emp=nd(pe.caractereEmployeurEtablissement)==='O'||nd(ul.caractereEmployeurUniteLegale)==='O';
   const effE=nd(e.trancheEffectifsEtablissement),effU=nd(ul.trancheEffectifsUniteLegale);
-  const r={siret:e.siret,siren:e.siren,name,ens,cj,fam,forme:cjLabel(cj),naf,address,cp,com:cap(com),cc:nd(ad.codeCommuneEtablissement),
+  const r={siret:e.siret,siren:e.siren,name,ens,cj,fam,forme:cjLabel(cj),naf,address,cp,com:cap(com),voie:cap(voie),cc:nd(ad.codeCommuneEtablissement),
     x:isFinite(x)?x:null,y:isFinite(y)?y:null,approx:false,date,dul,type,emp,effE,effU,eff:EFF[effE]||EFF[effU]||'',
     cat:nd(ul.categorieEntreprise),big:['ETI','GE'].includes(nd(ul.categorieEntreprise))||['21','22','31','32','41','42','51','52','53'].includes(effU),holding:false,partiel:e.statutDiffusionEtablissement==='P',person:fam==='ei'?person:'',
     branch:branchFromNaf(naf.rev2),branchSrc:'naf',dist:null,dirs:null,fin:null,idcc:null,enr:fam==='ei'?'na':'',isNew:false};
@@ -508,11 +513,36 @@ function enqueue(rows){
 /* ============ AFFICHAGE ============ */
 function crm(siret){return store.get('vc3_crm',{})[siret]||{st:'',note:''};}
 function crmSet(siret,p){const c=store.get('vc3_crm',{});c[siret]=Object.assign({st:'',note:''},c[siret],p);store.set('vc3_crm',c);}
+/* ============ SALESFORCE (CRM AGE) ============ */
+const SF='https://mhage.lightning.force.com';
+function sfCheckUrl(r){
+  const o={componentDef:'forceSearch:searchPageDesktop',attributes:{term:r.siren,scopeMap:{type:'TOP_RESULTS'},context:{FILTERS:{},searchSource:'INPUT_DESKTOP'},groupId:'DEFAULT'},state:{}};
+  return SF+'/one/one.app#'+btoa(JSON.stringify(o));
+}
+function sfLeadUrl(r){
+  const d=r.fam==='ei'?{nom:r.person,q:'Entrepreneur individuel'}:((r.dirs||[]).find(x=>!x.pm&&x.nom)||{});
+  const full=String(d.nom||'').trim(),i=full.indexOf(' ');
+  const c=['Origine : outil Veille des créations ('+new Date().toLocaleDateString('fr-FR')+')',
+    TYPES[r.type]+' du '+fmtDate(r.date)+' · SIRET '+r.siret,
+    'Activité : '+r.naf.label+(r.naf.code?' ('+r.naf.code+')':''),
+    r.forme+(r.eff?' · '+r.eff:''),
+    r.fin&&r.fin.ca!=null?'CA '+r.fin.an+' : '+fmtEur(r.fin.ca):'',
+    'Angle d’approche : '+angle(r)].filter(Boolean).join('\n');
+  const f={FirstName:i>0?full.slice(0,i):'',LastName:i>0?full.slice(i+1):(full||'Dirigeant à identifier'),Title:String(d.q||'').slice(0,128),
+    Company:r.name.slice(0,255),SIREN__c:r.siren,Street:r.voie||'',PostalCode:r.cp,City:r.com,Commentaires__c:c};
+  return SF+'/lightning/o/Lead/new?defaultFieldValues='+encodeURIComponent(Object.keys(f).filter(k=>f[k]).map(k=>k+'='+encodeURIComponent(f[k])).join(','));
+}
+function sfHtml(r,c){
+  if(r.partiel)return '<div class="sf"><span class="k">Diffusion limitée à la demande de l’entreprise : ne pas la prospecter à partir de ces données.</span></div>';
+  return '<div class="sf"><a class="chk" target="_blank" rel="noopener" href="'+esc(sfCheckUrl(r))+'">1. Déjà dans Salesforce ?</a>'
+   +(r.enr==='wait'?'<button class="btn sm" disabled>Recherche du dirigeant…</button>':'<a class="btn sm" data-act="sf" target="_blank" rel="noopener" href="'+esc(sfLeadUrl(r))+'">2. Créer le lead Salesforce</a>')
+   +(c.sf?'<span class="ok">Fiche ouverte dans Salesforce le '+fmtDate(c.sf)+'</span>':'')+'</div>';
+}
 function buildFilters(){
   const bs={},ss={};ROWS.forEach(r=>{if(r.branch)bs[r.branch]=1;if(r.naf.sec)ss[r.naf.sec]=1;});
   $('fBranch').innerHTML='<option value="">Toutes les branches</option><option value="__mh">Branches couvertes uniquement</option>'+Object.keys(BRANCHES).filter(k=>bs[k]).map(k=>'<option value="'+k+'">'+esc(BRANCHES[k].label)+'</option>').join('');
   $('fSec').innerHTML='<option value="">Tous les secteurs</option>'+Object.keys(NAF.secn).filter(k=>ss[k]).map(k=>{const l=NAF.secn[k];return '<option value="'+k+'">'+esc(l.charAt(0)+l.slice(1).toLowerCase().slice(0,58))+'</option>';}).join('');
-  $('fSuivi').innerHTML='<option value="">Tout le suivi</option><option value="__open">Hors « Sans suite » et « Signé »</option>'+Object.keys(SUIVI).map(k=>'<option value="s:'+k+'">'+esc(SUIVI[k])+'</option>').join('');
+  $('fSuivi').innerHTML='<option value="">Tout le suivi</option><option value="__open">Hors « Sans suite » et « Signé »</option>'+'<option value="__sf">Ouverts dans Salesforce</option><option value="__nosf">Pas encore dans Salesforce</option>'+Object.keys(SUIVI).map(k=>'<option value="s:'+k+'">'+esc(SUIVI[k])+'</option>').join('');
   $('sort').value=CTX.mode==='dept'?'date':'score';
 }
 function applyView(){
@@ -524,7 +554,7 @@ function applyView(){
     if(b==='__mh'&&!r.branch)return false;
     if(b&&b!=='__mh'&&r.branch!==b)return false;
     if(s&&r.naf.sec!==s)return false;
-    if(sv){const st=crm(r.siret).st;if(sv==='__open'){if(st==='ko'||st==='client')return false;}else if('s:'+st!==sv)return false;}
+    if(sv){const cs=crm(r.siret),st=cs.st;if(sv==='__sf'){if(!cs.sf)return false;}else if(sv==='__nosf'){if(cs.sf)return false;}else if(sv==='__open'){if(st==='ko'||st==='client')return false;}else if('s:'+st!==sv)return false;}
     if(t&&!norm([r.name,r.ens,r.com,r.cp,r.naf.label,r.naf.code,r.siret,r.forme].join(' ')).includes(t))return false;
     return true;
   });
@@ -541,10 +571,10 @@ function applyView(){
 }
 function showMore(){
   const part=VIEW.slice(shown,shown+60);shown+=part.length;
+  enqueue(part);
   $('list').insertAdjacentHTML('beforeend',part.map(cardHtml).join(''));
   $('more').style.display=shown<VIEW.length?'block':'none';
   $('more').textContent='Afficher plus de résultats ('+(VIEW.length-shown).toLocaleString('fr-FR')+' restants)';
-  enqueue(part);
 }
 function cardHtml(r){
   const c=crm(r.siret),br=r.branch?BRANCHES[r.branch]:null,fut=r.date>todayIso();
@@ -578,7 +608,7 @@ function cardHtml(r){
    +'</div><div class="side"><div class="score"><b>'+r.score+'</b><span>/ 100<br>'+(r.prio==='hot'?'Prioritaire':r.prio==='warm'?'À qualifier':'Secondaire')+'</span></div>'
    +'<select data-act="st">'+Object.keys(SUIVI).map(k=>'<option value="'+k+'"'+(c.st===k?' selected':'')+'>'+esc(SUIVI[k])+'</option>').join('')+'</select>'
    +'<textarea data-act="note" placeholder="Note de suivi">'+esc(c.note)+'</textarea>'
-   +'<button class="btn sec sm" data-act="tour">'+(inTour?'Retirer de la tournée':'Ajouter à la tournée')+'</button></div></article>';
+   +'<button class="btn sec sm" data-act="tour">'+(inTour?'Retirer de la tournée':'Ajouter à la tournée')+'</button>'+sfHtml(r,c)+'</div></article>';
 }
 
 /* ============ CARTE ============ */
@@ -631,9 +661,9 @@ function tourPrint(){
 function exportCsv(){
   const cell=v=>{const s=v==null?'':String(v);return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
   const txt=v=>v?'="'+v+'"':'';
-  const H=['Potentiel','Priorité','Nouveau','Nom','Enseigne','SIREN','SIRET','Type','Créé le','Entreprise créée le','Adresse','Code postal','Commune','Distance (km)','Code activité','Activité','Branche','Source branche','IDCC','Forme juridique','Effectif','Dirigeant','Qualité','Âge','Autres dirigeants','CA','Résultat net','Année des comptes','Angle d’approche','Suivi','Note','Fiche officielle'];
+  const H=['Potentiel','Priorité','Nouveau','Nom','Enseigne','SIREN','SIRET','Type','Créé le','Entreprise créée le','Adresse','Code postal','Commune','Distance (km)','Code activité','Activité','Branche','Source branche','IDCC','Forme juridique','Effectif','Dirigeant','Qualité','Âge','Autres dirigeants','CA','Résultat net','Année des comptes','Angle d’approche','Suivi','Note','Ouvert dans Salesforce le','Fiche officielle'];
   const Ls=VIEW.map(r=>{const c=crm(r.siret),pp=r.fam==='ei'?{nom:r.person,q:'Entrepreneur individuel'}:((r.dirs||[]).find(d=>!d.pm)||(r.dirs||[])[0]||{});
-    return [r.score,r.prio==='hot'?'Prioritaire':r.prio==='warm'?'À qualifier':'Secondaire',r.isNew?'oui':'',r.name,r.ens,txt(r.siren),txt(r.siret),TYPES[r.type],fmtDate(r.date),fmtDate(r.dul),r.address,txt(r.cp),r.com,r.dist==null?'':r.dist.toLocaleString('fr-FR',{maximumFractionDigits:1}),r.naf.code,r.naf.label,r.branch?BRANCHES[r.branch].label:'',r.branchSrc==='idcc'?'Convention déclarée':r.branch?'Code activité (indicatif)':'',(r.idcc||[]).join(', '),r.forme,r.eff,pp.nom||'',pp.q||'',pp.an?new Date().getFullYear()-(+pp.an):'',(r.dirs||[]).filter(d=>d!==pp).map(d=>d.nom).join(', '),r.fin&&r.fin.ca!=null?r.fin.ca:'',r.fin&&r.fin.rn!=null?r.fin.rn:'',r.fin?r.fin.an:'',angle(r),SUIVI[c.st]||'',c.note,'https://annuaire-entreprises.data.gouv.fr/etablissement/'+r.siret].map(cell).join(';');});
+    return [r.score,r.prio==='hot'?'Prioritaire':r.prio==='warm'?'À qualifier':'Secondaire',r.isNew?'oui':'',r.name,r.ens,txt(r.siren),txt(r.siret),TYPES[r.type],fmtDate(r.date),fmtDate(r.dul),r.address,txt(r.cp),r.com,r.dist==null?'':r.dist.toLocaleString('fr-FR',{maximumFractionDigits:1}),r.naf.code,r.naf.label,r.branch?BRANCHES[r.branch].label:'',r.branchSrc==='idcc'?'Convention déclarée':r.branch?'Code activité (indicatif)':'',(r.idcc||[]).join(', '),r.forme,r.eff,pp.nom||'',pp.q||'',pp.an?new Date().getFullYear()-(+pp.an):'',(r.dirs||[]).filter(d=>d!==pp).map(d=>d.nom).join(', '),r.fin&&r.fin.ca!=null?r.fin.ca:'',r.fin&&r.fin.rn!=null?r.fin.rn:'',r.fin?r.fin.an:'',angle(r),SUIVI[c.st]||'',c.note,c.sf?fmtDate(c.sf):'','https://annuaire-entreprises.data.gouv.fr/etablissement/'+r.siret].map(cell).join(';');});
   const blob=new Blob(['﻿'+[H.map(cell).join(';')].concat(Ls).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='veille-creations-'+(CTX?CTX.key:'export')+'-'+todayIso()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
@@ -662,7 +692,10 @@ function init(){
   $('csv').onclick=exportCsv;
   $('loadDir').onclick=()=>enqueue(VIEW);
   $('list').addEventListener('change',e=>{const el=e.target,card=el.closest('.card');if(!card)return;if(el.dataset.act==='st')crmSet(card.dataset.siret,{st:el.value});if(el.dataset.act==='note')crmSet(card.dataset.siret,{note:el.value});});
-  $('list').addEventListener('click',e=>{const el=e.target;if(el.dataset.act!=='tour')return;const card=el.closest('.card'),r=ROWS.find(x=>x.siret===card.dataset.siret);if(!r)return;tourToggle(r);el.textContent=TOUR.includes(r.siret)?'Retirer de la tournée':'Ajouter à la tournée';});
+  $('list').addEventListener('click',e=>{const el=e.target;
+    if(el.dataset.act==='sf'){const cd=el.closest('.card');crmSet(cd.dataset.siret,{sf:todayIso()});
+      if(!cd.querySelector('.sf .ok'))el.insertAdjacentHTML('afterend','<span class="ok">Fiche ouverte dans Salesforce le '+fmtDate(todayIso())+'</span>');return;}
+    if(el.dataset.act!=='tour')return;const card=el.closest('.card'),r=ROWS.find(x=>x.siret===card.dataset.siret);if(!r)return;tourToggle(r);el.textContent=TOUR.includes(r.siret)?'Retirer de la tournée':'Ajouter à la tournée';});
   $('tourBtn').onclick=()=>{$('tour').style.display='flex';renderTour();};
   $('tourClose').onclick=()=>{$('tour').style.display='none';};
   $('tourBody').onclick=e=>{const s=e.target.dataset.rm;if(!s)return;TOUR=TOUR.filter(x=>x!==s);delete TOURDATA[s];store.set('vc3_tour',TOUR);store.set('vc3_tourdata',TOURDATA);renderTour();document.querySelectorAll('.card[data-siret="'+s+'"] [data-act=tour]').forEach(b=>b.textContent='Ajouter à la tournée');};
