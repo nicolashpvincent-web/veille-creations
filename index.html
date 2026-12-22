@@ -145,7 +145,7 @@ label.f select,label.f input{display:block;width:100%;margin-top:4px;padding:8px
   </div>
 
   <div class="note">
-    Source : répertoire Sirene de l'Insee (établissements actifs créés sur la période, interrogés en direct), complété par l'Annuaire des entreprises pour les dirigeants, les comptes publiés et la convention collective déclarée. Le rattachement à une branche à partir du code d'activité est indicatif : seule la convention collective appliquée fait foi. L'âge du dirigeant est calculé à partir de l'année de naissance publiée au registre. L'angle d'approche est une piste à confirmer avec le dirigeant. Le suivi, les notes et la tournée sont enregistrés dans ce navigateur uniquement. Le bouton « Créer le lead Salesforce » ouvre une fiche préremplie dans votre session Salesforce : rien n'est créé tant que vous n'avez pas cliqué sur « Enregistrer », et vos notes de suivi n'y sont pas reprises. L'utilisation de l'outil est comptabilisée par zone (date, zone, rayon, période, nombre de résultats) pour suivre son usage et l'améliorer ; le nom des entreprises consultées n'est pas enregistré.
+    Source : répertoire Sirene de l'Insee (établissements actifs créés sur la période, interrogés en direct), complété par l'Annuaire des entreprises pour les dirigeants, les comptes publiés et la convention collective déclarée. Le rattachement à une branche à partir du code d'activité est indicatif : seule la convention collective appliquée fait foi. L'âge du dirigeant est calculé à partir de l'année de naissance publiée au registre. L'angle d'approche est une piste à confirmer avec le dirigeant. Le suivi, les notes et la tournée sont enregistrés dans ce navigateur uniquement. Le bouton « Créer la fiche prospect » ouvre une fiche préremplie dans votre session Salesforce : rien n'est créé tant que vous n'avez pas cliqué sur « Enregistrer », et vos notes de suivi n'y sont pas reprises. L'utilisation de l'outil est comptabilisée par zone (date, zone, rayon, période, nombre de résultats) pour suivre son usage et l'améliorer ; le nom des entreprises consultées n'est pas enregistré.
   </div>
 </main>
 
@@ -519,23 +519,26 @@ function sfCheckUrl(r){
   const o={componentDef:'forceSearch:searchPageDesktop',attributes:{term:r.siren,scopeMap:{type:'TOP_RESULTS'},context:{FILTERS:{},searchSource:'INPUT_DESKTOP'},groupId:'DEFAULT'},state:{}};
   return SF+'/one/one.app#'+btoa(JSON.stringify(o));
 }
-function sfLeadUrl(r){
-  const d=r.fam==='ei'?{nom:r.person,q:'Entrepreneur individuel'}:((r.dirs||[]).find(x=>!x.pm&&x.nom)||{});
-  const full=String(d.nom||'').trim(),i=full.indexOf(' ');
-  const c=['Origine : outil Veille des créations ('+new Date().toLocaleDateString('fr-FR')+')',
+const SF_TYPE='012KB000000kKGjYAM'; /* compte Personne Morale */
+const SF_FJ={'5498':'EURL','5499':'Société à responsabilité limitée (SARL)','5710':'Société par actions simplifiée (SAS)','5720':'Société par actions simplifiée unipersonnelle (SASU)','5485':"Société d'exercice libéral à responsabilité limitée (SELARL)",'5785':'Société d’exercice libéral par actions simplifiée (SELAS)','5599':"Société anonyme à conseil d'administration",'5699':'Société anonyme à directoire','5202':'Société en nom collectif','5306':'Société en commandite','5308':'Société en commandite','5800':'Société européenne','6220':"Groupement d'intérêt économique",'9220':'Association loi 1901 ou assimilé'};
+function sfForme(r){return r.fam==='ei'?'Entreprise individuelle':SF_FJ[r.cj]||(r.cj.startsWith('65')?'Société civile':'');}
+function sfAccountUrl(r){
+  const ds=r.fam==='ei'?(r.person?[{nom:r.person,q:'Entrepreneur individuel'}]:[]):(r.dirs||[]).filter(x=>x.nom);
+  const c=[ds.length?'Dirigeant : '+ds.map(d=>d.nom+(d.q?' ('+d.q+')':'')).join(', '):'Dirigeant à identifier',
     TYPES[r.type]+' du '+fmtDate(r.date)+' · SIRET '+r.siret,
     'Activité : '+r.naf.label+(r.naf.code?' ('+r.naf.code+')':''),
-    r.forme+(r.eff?' · '+r.eff:''),
+    r.eff?'Effectif : '+r.eff:'',
     r.fin&&r.fin.ca!=null?'CA '+r.fin.an+' : '+fmtEur(r.fin.ca):'',
-    'Angle d’approche : '+angle(r)].filter(Boolean).join('\n');
-  const f={FirstName:i>0?full.slice(0,i):'',LastName:i>0?full.slice(i+1):(full||'Dirigeant à identifier'),Title:String(d.q||'').slice(0,128),
-    Company:r.name.slice(0,255),SIREN__c:r.siren,Street:r.voie||'',PostalCode:r.cp,City:r.com,Commentaires__c:c};
-  return SF+'/lightning/o/Lead/new?defaultFieldValues='+encodeURIComponent(Object.keys(f).filter(k=>f[k]).map(k=>k+'='+encodeURIComponent(f[k])).join(','));
+    'Angle d’approche : '+angle(r),
+    'Origine : outil Veille des créations ('+new Date().toLocaleDateString('fr-FR')+')'].filter(Boolean).join('\n');
+  const f={Name:r.name.slice(0,255),SIREN__c:r.siren,AccountSource:'Prospection Agent',NomCommercial__c:r.ens?cap(r.ens).slice(0,255):'',FormeJuridique__c:sfForme(r),
+    ActiviteCompte__c:r.naf.label.slice(0,255),BillingStreet:r.voie||'',BillingPostalCode:r.cp,BillingCity:r.com.slice(0,40),Commentaires__c:c};
+  return SF+'/lightning/o/Account/new?useRecordTypeCheck=1&recordTypeId='+SF_TYPE+'&defaultFieldValues='+encodeURIComponent(Object.keys(f).filter(k=>f[k]).map(k=>k+'='+encodeURIComponent(f[k])).join(','));
 }
 function sfHtml(r,c){
   if(r.partiel)return '<div class="sf"><span class="k">Diffusion limitée à la demande de l’entreprise : ne pas la prospecter à partir de ces données.</span></div>';
   return '<div class="sf"><a class="chk" target="_blank" rel="noopener" href="'+esc(sfCheckUrl(r))+'">1. Déjà dans Salesforce ?</a>'
-   +(r.enr==='wait'?'<button class="btn sm" disabled>Recherche du dirigeant…</button>':'<a class="btn sm" data-act="sf" target="_blank" rel="noopener" href="'+esc(sfLeadUrl(r))+'">2. Créer le lead Salesforce</a>')
+   +(r.enr==='wait'?'<button class="btn sm" disabled>Recherche du dirigeant…</button>':'<a class="btn sm" data-act="sf" target="_blank" rel="noopener" href="'+esc(sfAccountUrl(r))+'">2. Créer la fiche prospect</a>')
    +(c.sf?'<span class="ok">Fiche ouverte dans Salesforce le '+fmtDate(c.sf)+'</span>':'')+'</div>';
 }
 function buildFilters(){
