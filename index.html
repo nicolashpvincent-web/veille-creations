@@ -75,7 +75,7 @@ label.f select,label.f input{display:block;width:100%;margin-top:4px;padding:8px
 .sf .chk{text-align:center}
 .sf .ok{color:var(--vert);text-align:center}
 .sf .k{color:var(--gris)}
-.sf .no{color:#8a2a1c}
+.sf .no{color:#8a2a1c;background:#fff2f0;border:1px solid #f3a89e;border-radius:7px;padding:6px 8px;display:block}
 .bd.opp{background:#fff2f0;color:#8a2a1c;border:1px solid #f3a89e}
 #more{display:none;margin:8px auto 0}
 #tourBtn{position:fixed;right:18px;bottom:18px;z-index:900;box-shadow:0 3px 10px rgba(0,0,0,.25)}
@@ -546,7 +546,8 @@ function sfNaf(r){const c=(r.naf.rev2||[]).length===1?r.naf.rev2[0]:'';return c?
 function sfAccountUrl(r){
   const idcc=(r.idcc||[]).filter(x=>!/^9/.test(x)),idccId=idcc.length===1?sfIdccId(idcc[0]):'',reg=sfRegime(r);
   const ds=r.fam==='ei'?(r.person?[{nom:r.person,q:'Entrepreneur individuel'}]:[]):(r.dirs||[]).filter(x=>x.nom);
-  const c=[ds.length?'Dirigeant : '+ds.map(d=>d.nom+(d.q?' ('+d.q+')':'')).join(', '):'Dirigeant à identifier',
+  const c=[r.opp?'ATTENTION, REFUSE LA PROSPECTION COMMERCIALE : opposition déclarée au Registre national des entreprises (constatée le '+new Date().toLocaleDateString('fr-FR')+')':'',
+    ds.length?'Dirigeant : '+ds.map(d=>d.nom+(d.q?' ('+d.q+')':'')).join(', '):'Dirigeant à identifier',
     TYPES[r.type]+' du '+fmtDate(r.date)+' · SIRET '+r.siret,
     'Activité : '+r.naf.label+(r.naf.code?' ('+r.naf.code+')':''),
     r.eff?'Effectif : '+r.eff:'',
@@ -561,9 +562,8 @@ function sfAccountUrl(r){
   return SF+'/lightning/o/Account/new?useRecordTypeCheck=1&recordTypeId='+SF_TYPE+'&defaultFieldValues='+encodeURIComponent(Object.keys(f).filter(k=>f[k]).map(k=>k+'='+encodeURIComponent(f[k])).join(','));
 }
 function sfHtml(r,c){
-  if(r.opp)return '<div class="sf"><span class="no">Cette entreprise s’est opposée à la prospection commerciale (Registre national des entreprises) : ne pas la démarcher à partir de ces données.</span></div>';
   if(r.partiel)return '<div class="sf"><span class="k">Diffusion limitée à la demande de l’entreprise : ne pas la démarcher à partir de ces données.</span></div>';
-  return '<div class="sf"><a class="chk" target="_blank" rel="noopener" href="'+esc(sfCheckUrl(r))+'">1. Déjà dans Salesforce ?</a>'
+  return '<div class="sf">'+(r.opp?'<span class="no"><b>Refuse la prospection commerciale</b><br>Opposition déclarée au Registre national des entreprises. La mention sera reportée dans la fiche.</span>':'')+'<a class="chk" target="_blank" rel="noopener" href="'+esc(sfCheckUrl(r))+'">1. Déjà dans Salesforce ?</a>'
    +(r.enr==='wait'?'<button class="btn sm" disabled>Lecture du registre…</button>':r.enr===''?'<span class="no">Registre momentanément injoignable : relancez la recherche avant de créer la fiche.</span>':'<a class="btn sm" data-act="sf" target="_blank" rel="noopener" href="'+esc(sfAccountUrl(r))+'">2. Créer la fiche prospect</a>')
    +(c.sf?'<span class="ok">Fiche ouverte dans Salesforce le '+fmtDate(c.sf)+'</span>':'')+'</div>';
 }
@@ -620,7 +620,7 @@ function cardHtml(r){
   else dir='<span class="k">Recherche du dirigeant…</span>';
   return '<article class="card '+r.prio+'" data-siret="'+r.siret+'" data-siren="'+r.siren+'"><div>'
    +'<h3>'+esc(r.name)+(r.ens?' <small>· '+esc(cap(r.ens))+'</small>':'')+'</h3>'
-   +'<div class="badges">'+(r.isNew?'<span class="bd new">Nouveau</span>':'')+'<span class="bd type">'+TYPES[r.type]+'</span>'+(fut?'<span class="bd fut">Démarrage à venir</span>':'')+(r.opp?'<span class="bd opp">Opposée à la prospection</span>':'')
+   +'<div class="badges">'+(r.isNew?'<span class="bd new">Nouveau</span>':'')+'<span class="bd type">'+TYPES[r.type]+'</span>'+(fut?'<span class="bd fut">Démarrage à venir</span>':'')+(r.opp?'<span class="bd opp">Refuse la prospection</span>':'')
    +'<span class="bd">'+esc(r.forme)+'</span>'+(br?'<span class="bd" style="background:'+br.bg+';color:'+br.color+'">'+esc(br.label)+(r.branchSrc==='idcc'?'':' (indicatif)')+'</span>':'')+(r.eff?'<span class="bd">'+esc(r.eff)+'</span>':'')+'</div>'
    +'<div class="line"><span class="k">Activité :</span> '+esc(r.naf.label)+(r.naf.code?' <span class="k">('+esc(r.naf.code)+(r.naf.code25&&r.naf.code25!==r.naf.code?' · NAF 2025 : '+esc(r.naf.code25):'')+')</span>':'')+'</div>'
    +'<div class="line"><span class="k">'+(fut?'Démarre le':'Créé le')+' :</span> <b>'+fmtDate(r.date)+'</b> ('+ago(r.date)+')'+(r.type!=='creation'&&r.dul?' · <span class="k">entreprise créée le '+fmtDate(r.dul)+'</span>':'')+'</div>'
@@ -665,11 +665,11 @@ function tourOrder(){
 function renderTour(){
   $('tourBtn').hidden=!TOUR.length;$('tourBtn').textContent='Ma tournée ('+TOUR.length+')';
   const st=tourOrder();
-  $('tourBody').innerHTML=st.length?st.map((p,i)=>'<div class="stop"><span class="n">'+(i+1)+'</span><div><b>'+esc(p.name)+'</b><br>'+esc(p.address)+'</div><button data-rm="'+p.siret+'" title="Retirer">✕</button></div>').join(''):'<p>Aucune visite. Ajoutez des entreprises depuis la liste.</p>';
+  $('tourBody').innerHTML=st.length?st.map((p,i)=>'<div class="stop"><span class="n">'+(i+1)+'</span><div><b>'+esc(p.name)+'</b>'+(p.opp?'<br><span style="color:#8a2a1c">Refuse la prospection</span>':'')+'<br>'+esc(p.address)+'</div><button data-rm="'+p.siret+'" title="Retirer">✕</button></div>').join(''):'<p>Aucune visite. Ajoutez des entreprises depuis la liste.</p>';
 }
 function tourToggle(r){
   if(TOUR.includes(r.siret)){TOUR=TOUR.filter(s=>s!==r.siret);delete TOURDATA[r.siret];}
-  else{TOUR.push(r.siret);TOURDATA[r.siret]={siret:r.siret,name:r.name,address:r.address,x:r.x,y:r.y,naf:r.naf.label,dir:(r.person||((r.dirs||[]).find(d=>!d.pm)||{}).nom||''),angle:angle(r)};}
+  else{TOUR.push(r.siret);TOURDATA[r.siret]={siret:r.siret,name:r.name,address:r.address,x:r.x,y:r.y,opp:!!r.opp,naf:r.naf.label,dir:(r.person||((r.dirs||[]).find(d=>!d.pm)||{}).nom||''),angle:angle(r)};}
   store.set('vc3_tour',TOUR);store.set('vc3_tourdata',TOURDATA);renderTour();
 }
 function tourMaps(){
@@ -681,7 +681,7 @@ function tourMaps(){
 function tourPrint(){
   const st=tourOrder();if(!st.length)return;
   const w=window.open('','_blank');if(!w)return;
-  const rows=st.map((s,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(s.name)+'</b><br>'+esc(s.naf)+'<br>SIRET '+esc(s.siret)+'</td><td>'+esc(s.address)+'</td><td>'+esc(s.dir)+'</td><td>'+esc(s.angle)+'</td><td></td></tr>').join('');
+  const rows=st.map((s,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(s.name)+'</b>'+(s.opp?'<br><b style="color:#8a2a1c">REFUSE LA PROSPECTION</b>':'')+'<br>'+esc(s.naf)+'<br>SIRET '+esc(s.siret)+'</td><td>'+esc(s.address)+'</td><td>'+esc(s.dir)+'</td><td>'+esc(s.angle)+'</td><td></td></tr>').join('');
   w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Feuille de route</title><style>body{font-family:Arial,sans-serif;font-size:12px;margin:24px;color:#1A283E}h1{font-size:18px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #c9d2db;padding:6px;vertical-align:top;text-align:left}th{background:#1A283E;color:#fff}td:last-child{width:18%}</style></head><body><h1>Feuille de route'+(CTX&&CTX.agent?' · '+esc(CTX.agent.name):'')+'</h1><div>'+(CTX&&CTX.c?'Départ : '+esc(CTX.c.label)+' · ':'')+st.length+' visite(s) · '+new Date().toLocaleDateString('fr-FR')+'</div><table><tr><th>#</th><th>Entreprise</th><th>Adresse</th><th>Dirigeant</th><th>Angle d’approche</th><th>Notes</th></tr>'+rows+'</table></body></html>');
   w.document.close();w.focus();setTimeout(()=>{try{w.print();}catch(e){}},300);
 }
@@ -690,9 +690,9 @@ function tourPrint(){
 function exportCsv(){
   const cell=v=>{const s=v==null?'':String(v);return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
   const txt=v=>v?'="'+v+'"':'';
-  const H=['Potentiel','Priorité','Nouveau','Nom','Enseigne','SIREN','SIRET','Type','Créé le','Entreprise créée le','Adresse','Code postal','Commune','Distance (km)','Code activité','Activité','Branche','Source branche','IDCC','Forme juridique','Effectif','Dirigeant','Qualité','Âge','Autres dirigeants','CA','Résultat net','Année des comptes','Angle d’approche','Suivi','Note','Ouvert dans Salesforce le','Fiche officielle'];
+  const H=['Potentiel','Priorité','Nouveau','Nom','Enseigne','SIREN','SIRET','Type','Créé le','Entreprise créée le','Adresse','Code postal','Commune','Distance (km)','Code activité','Activité','Branche','Source branche','IDCC','Forme juridique','Effectif','Dirigeant','Qualité','Âge','Autres dirigeants','CA','Résultat net','Année des comptes','Angle d’approche','Suivi','Note','Refuse la prospection','Ouvert dans Salesforce le','Fiche officielle'];
   const Ls=VIEW.map(r=>{const c=crm(r.siret),pp=r.fam==='ei'?{nom:r.person,q:'Entrepreneur individuel'}:((r.dirs||[]).find(d=>!d.pm)||(r.dirs||[])[0]||{});
-    return [r.score,r.prio==='hot'?'Prioritaire':r.prio==='warm'?'À qualifier':'Secondaire',r.isNew?'oui':'',r.name,r.ens,txt(r.siren),txt(r.siret),TYPES[r.type],fmtDate(r.date),fmtDate(r.dul),r.address,txt(r.cp),r.com,r.dist==null?'':r.dist.toLocaleString('fr-FR',{maximumFractionDigits:1}),r.naf.code,r.naf.label,r.branch?BRANCHES[r.branch].label:'',r.branchSrc==='idcc'?'Convention déclarée':r.branch?'Code activité (indicatif)':'',(r.idcc||[]).join(', '),r.forme,r.eff,pp.nom||'',pp.q||'',pp.an?new Date().getFullYear()-(+pp.an):'',(r.dirs||[]).filter(d=>d!==pp).map(d=>d.nom).join(', '),r.fin&&r.fin.ca!=null?r.fin.ca:'',r.fin&&r.fin.rn!=null?r.fin.rn:'',r.fin?r.fin.an:'',angle(r),SUIVI[c.st]||'',c.note,c.sf?fmtDate(c.sf):'','https://annuaire-entreprises.data.gouv.fr/etablissement/'+r.siret].map(cell).join(';');});
+    return [r.score,r.prio==='hot'?'Prioritaire':r.prio==='warm'?'À qualifier':'Secondaire',r.isNew?'oui':'',r.name,r.ens,txt(r.siren),txt(r.siret),TYPES[r.type],fmtDate(r.date),fmtDate(r.dul),r.address,txt(r.cp),r.com,r.dist==null?'':r.dist.toLocaleString('fr-FR',{maximumFractionDigits:1}),r.naf.code,r.naf.label,r.branch?BRANCHES[r.branch].label:'',r.branchSrc==='idcc'?'Convention déclarée':r.branch?'Code activité (indicatif)':'',(r.idcc||[]).join(', '),r.forme,r.eff,pp.nom||'',pp.q||'',pp.an?new Date().getFullYear()-(+pp.an):'',(r.dirs||[]).filter(d=>d!==pp).map(d=>d.nom).join(', '),r.fin&&r.fin.ca!=null?r.fin.ca:'',r.fin&&r.fin.rn!=null?r.fin.rn:'',r.fin?r.fin.an:'',angle(r),SUIVI[c.st]||'',c.note,r.opp?'OUI':r.partiel?'Diffusion limitée':r.enr==='ok'?'non':'non vérifié',c.sf?fmtDate(c.sf):'','https://annuaire-entreprises.data.gouv.fr/etablissement/'+r.siret].map(cell).join(';');});
   const blob=new Blob(['﻿'+[H.map(cell).join(';')].concat(Ls).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='veille-creations-'+(CTX?CTX.key:'export')+'-'+todayIso()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
