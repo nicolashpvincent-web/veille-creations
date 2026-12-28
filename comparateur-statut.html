@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
 <title>Comparateur de statut du dirigeant : assimilé salarié ou TNS</title>
 <style>
-:root{--navy:#002060;--red:#E9332C;--mid:#3D6AB0;--light:#C9D6EA;--pale:#F2F5FA;--txt:#1F2937;--grey:#5B6472;--rule:#D5DBE5;--good:#0B6B3A;--bad:#B4231C}
+:root{--navy:#1A283E;--red:#E2250C;--mid:#006374;--light:#BDE3F2;--pale:#E0F1F8;--txt:#000000;--grey:#53606E;--rule:#D3DCE4;--good:#008275;--bad:#E2250C}
 *{box-sizing:border-box}
-body{margin:0;font-family:Aptos,"Segoe UI",Calibri,Arial,sans-serif;color:var(--txt);background:#F7F8FB;font-size:14px;line-height:1.45}
+body{margin:0;font-family:Poppins,"Segoe UI",Calibri,Arial,sans-serif;color:var(--txt);background:#F7F8FB;font-size:14px;line-height:1.45}
 header{background:#fff;border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 header img{height:30px}
 header h1{margin:0;font-size:19px;color:var(--navy);flex:1;min-width:260px}
@@ -50,6 +52,9 @@ td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-s
 td:first-child{text-align:left;white-space:normal}
 tr.tot td{background:var(--pale);font-weight:700;color:var(--navy)}
 tr.sub td:first-child{padding-left:26px;color:var(--grey)}
+table.tw td{white-space:normal}
+table.tw.gch td:not(:first-child),table.tw.gch th:not(:first-child){text-align:left}
+table.tw.gch td:first-child,table.tw.gch th:first-child{width:30%}
 .pos{color:var(--good);font-weight:700}.neg{color:var(--bad);font-weight:700}
 .bars{display:flex;gap:40px;align-items:flex-end;padding:8px 0 0}
 .vb{width:130px;display:flex;flex-direction:column}
@@ -147,8 +152,8 @@ tr.sub td:first-child{padding-left:26px;color:var(--grey)}
 <label>Encours déjà constitué (€)<input data-k="encoursSupp" type="number" value="0" step="1000"></label>
 <label>Rendement net de frais (%/an)<input data-k="rendement" type="number" value="3" step="0.1"></label>
 <label>Frais sur versements (%)<input data-k="fraisVersement" type="number" value="0" step="0.1"></label>
-<label>Taux de conversion en rente (%)<input data-k="tauxConversion" type="number" value="4" step="0.1"></label>
-<p class="hint full">Les mêmes hypothèses s'appliquent au PERO et au PER, pour comparer à armes égales.</p>
+<label>Durée de restitution du capital (années)<input data-k="dureeRestitution" type="number" value="23" min="5" max="40"></label>
+<p class="hint full">Le capital du PER et du PERO est récupérable en capital à l'âge légal de départ en retraite. Il est ici restitué par retraits sur la durée indiquée, sans rendement pendant cette phase : hypothèse prudente. Les mêmes hypothèses s'appliquent au PERO et au PER, pour comparer à armes égales.</p>
 </div></details>
 
 <details><summary>Conseiller et paramètres 2026</summary><div class="grid">
@@ -173,6 +178,7 @@ tr.sub td:first-child{padding-left:26px;color:var(--grey)}
 <div class="tabs" role="tablist">
 <button class="tab" role="tab" aria-selected="true" data-t="revenus" type="button">Revenus</button>
 <button class="tab" role="tab" aria-selected="false" data-t="retraite" type="button">Retraite</button>
+<button class="tab" role="tab" aria-selected="false" data-t="capi" type="button">Répartition ou capitalisation</button>
 <button class="tab" role="tab" aria-selected="false" data-t="protection" type="button">Arrêt de travail</button>
 <button class="tab" role="tab" aria-selected="false" data-t="arbitrage" type="button">Arbitrage rémunération / dividendes</button>
 <button class="tab" role="tab" aria-selected="false" data-t="detail" type="button">Détail des cotisations</button>
@@ -198,7 +204,8 @@ var DEFAULT_PARAMS = {
   rciAchat: 21.726, rciService: 1.347,
   trimRequis: 172, ageLegal: 64, ageTauxPlein: 67,
   decoteTrim: 0.00625, surcoteTrim: 0.0125, decoteMaxTrim: 20,
-  psBase: 0.091, psAA: 0.101, psRCI: 0.091, psSupp: 0.101,
+  psBase: 0.091, psAA: 0.101, psRCI: 0.091, psSupp: 0.101, psCapital: 0.172,
+  aaTauxAppel: 1.27,
   ijMaxSalarie: 42.97,
   capitalDecesSalarie: 4009, capitalDecesTNS: 0.20, invalPartielle: 0.30, invalTotale: 0.50, mtp: 15199,
 };
@@ -429,15 +436,22 @@ function retraite(I, P, scen, anneeData) {
     var vers = (y < nAvant ? anneeData.suppAS : (scen === "AS" ? anneeData.suppAS : anneeData.suppTNS)) * (1 - I.fraisVersement / 100);
     cap = cap * (1 + r) + vers;
   }
-  var rente = cap * I.tauxConversion / 100;
-  var brut = base + aa + rci + rente;
-  var net = base * (1 - P.psBase) + aa * (1 - P.psAA) + rci * (1 - P.psRCI) + rente * (1 - P.psSupp);
+  var duree = Math.max(1, Math.round(I.dureeRestitution) || 23);
+  var verses = I.encoursSupp;
+  for (var z = 0; z < nTot; z++) verses += (z < nAvant ? anneeData.suppAS : (scen === "AS" ? anneeData.suppAS : anneeData.suppTNS));
+  var gains = pos(cap - verses);
+  var capNet = cap - gains * P.psCapital;
+  var retrait = cap / duree, retraitNet = capNet / duree;
+  var obligBrut = base + aa + rci;
+  var obligNet = base * (1 - P.psBase) + aa * (1 - P.psAA) + rci * (1 - P.psRCI);
   return {
     anneeDepart: anneeDepart, nAvant: nAvant, nApres: nApres, trimestres: trim, sam: sam, taux: taux,
-    trimDecote: trimDecote, surcoteTrim: surcoteTrim, proratisation: proratisation,
-    base: base, pointsAA: ptsAA, aa: aa, pointsRCI: ptsRCI, rci: rci, capital: cap, rente: rente,
-    obligatoireBrut: base + aa + rci, obligatoireNet: base * (1 - P.psBase) + aa * (1 - P.psAA) + rci * (1 - P.psRCI),
-    renteNet: rente * (1 - P.psSupp), brut: brut, net: net
+    trimDecote: trimDecote, surcoteTrim: surcoteTrim, proratisation: proratisation, duree: duree,
+    base: base, pointsAA: ptsAA, aa: aa, pointsRCI: ptsRCI, rci: rci,
+    capital: cap, capitalNet: capNet, verses: verses, gains: gains,
+    retrait: retrait, retraitNet: retraitNet, rente: retrait, renteNet: retraitNet,
+    obligatoireBrut: obligBrut, obligatoireNet: obligNet, capitalEquivalent: obligNet * duree,
+    brut: obligBrut + retrait, net: obligNet + retraitNet
   };
 }
 
@@ -509,8 +523,20 @@ function simuler(I, P) {
   var ecartRet = retAS.net - retTNS.net;
   var r = I.rendement / 100, n = retTNS.nApres, facteur = 0;
   for (var y = 0; y < n; y++) facteur = facteur * (1 + r) + 1;
-  var renteParEuro = facteur * (1 - I.fraisVersement / 100) * I.tauxConversion / 100 * (1 - P.psSupp);
-  var perComplement = ecartRet > 0 && renteParEuro > 0 ? ecartRet / renteParEuro : 0;
+  var duree = retTNS.duree;
+  var capParEuro = facteur * (1 - I.fraisVersement / 100);
+  var revParEuro = (capParEuro * (1 - P.psCapital) + P.psCapital * n) / duree;
+  var perComplement = ecartRet > 0 && revParEuro > 0 ? ecartRet / revParEuro : 0;
+  var capitalCible = perComplement * capParEuro;
+  var mise = 1000, capMise = mise * (1 - I.fraisVersement / 100) * Math.pow(1 + r, n);
+  var pe = {
+    mise: mise, n: n, duree: duree, capital: capMise,
+    capitalNet: capMise - pos(capMise - mise) * P.psCapital,
+    aaPoints: mise / P.aaTauxAppel / P.aaAchat, rciPoints: mise / P.rciAchat
+  };
+  pe.aaBrut = pe.aaPoints * P.aaService; pe.aaNet = pe.aaBrut * (1 - P.psAA);
+  pe.rciBrut = pe.rciPoints * P.rciService; pe.rciNet = pe.rciBrut * (1 - P.psRCI);
+  pe.perBrut = pe.capital / duree; pe.perNet = pe.capitalNet / duree;
   var revJourAS = as.net / 365, revJourTNS = tns.net / 365;
   var ijObligAS = Math.min(as.brut / 365 * 0.5 * 1.0, P.ijMaxSalarie);
   var ijObligTNS = Math.min(tns.assiette, P.pass) / 730;
@@ -524,7 +550,8 @@ function simuler(I, P) {
     ir: { AS: irAS, TNS: irTNS, revImpAS: revImpAS, revImpTNS: revImpTNS },
     dispo: { AS: dispoAS, TNS: dispoTNS },
     coutTotal: { AS: as.cout + I.abondement, TNS: tns.cout + I.abondement },
-    ret: { AS: retAS, TNS: retTNS, perComplement: perComplement },
+    ret: { AS: retAS, TNS: retTNS, perComplement: perComplement, capitalCible: capitalCible,
+           capParEuro: capParEuro, revParEuro: revParEuro, perEuro: pe },
     ij: { AS: { revJour: revJourAS, oblig: ijObligAS }, TNS: { revJour: revJourTNS, oblig: ijObligTNS } },
     prev: {
       AS: { refInval: Math.min(as.brut, P.pass), capitalDeces: P.capitalDecesSalarie },
@@ -567,33 +594,41 @@ var tab="revenus",R=null,IN=null;
 function analyse(r,I){
   var gain=r.dispo.TNS-r.dispo.AS, dCout=r.coutTotal.TNS-r.coutTotal.AS;
   var dRet=r.ret.TNS.net-r.ret.AS.net, dOb=r.ret.TNS.obligatoireNet-r.ret.AS.obligatoireNet;
+  var dCotRet=r.tns.cotisationsRetraite-r.as.cotisationsRetraite;
   var per=r.ret.perComplement, gainNet=gain-per;
-  return {gain:gain,dCout:dCout,dRet:dRet,dOb:dOb,per:per,gainNet:gainNet,favorable:gainNet>0&&dCout<=500};
+  var capitalCible=r.ret.capitalCible, capitalTotal=r.ret.TNS.capital+capitalCible;
+  return {gain:gain,dCout:dCout,dRet:dRet,dOb:dOb,dCotRet:dCotRet,per:per,gainNet:gainNet,
+          capitalCible:capitalCible,capitalTotal:capitalTotal,favorable:gainNet>0&&dCout<=500};
 }
 function phrases(r,I,a){
   var out=[];
   var cout=Math.abs(a.dCout)<1?"À coût identique pour la société":(a.dCout<0?"Pour un coût inférieur de "+e(-a.dCout)+" par an pour la société":"Pour un coût supérieur de "+e(a.dCout)+" par an pour la société");
-  out.push(cout+", le statut TNS "+(a.gain>=0?"augmente":"réduit")+" le revenu disponible du foyer de "+e(Math.abs(a.gain))+" par an.");
-  if(a.dOb<0)out.push("La retraite obligatoire nette baisse de "+e(-a.dOb)+" par an ("+pct(-a.dOb/r.ret.AS.obligatoireNet,0)+"), car le régime des indépendants donne moins de points que l'Agirc-Arrco pour un revenu supérieur au plafond de la Sécurité sociale.");
+  out.push(cout+", le statut TNS "+(a.gain>=0?"libère":"retire")+" "+e(Math.abs(a.gain))+" de revenu disponible par an pour le foyer.");
+  if(a.dCotRet<0)out.push("Les cotisations retraite obligatoires passent de "+e(r.as.cotisationsRetraite)+" à "+e(r.tns.cotisationsRetraite)+" par an. "+e(-a.dCotRet)+" cessent d'alimenter la répartition et redeviennent arbitrables.");
+  else out.push("Les cotisations retraite obligatoires passent de "+e(r.as.cotisationsRetraite)+" à "+e(r.tns.cotisationsRetraite)+" par an, soit "+e(a.dCotRet)+" de plus.");
+  if(a.dOb<0)out.push("La retraite obligatoire nette à "+I.ageDepart+" ans baisse de "+e(-a.dOb)+" par an ("+pct(-a.dOb/r.ret.AS.obligatoireNet,0)+"), le régime des indépendants donnant moins de points que l'Agirc-Arrco au-delà du plafond de la Sécurité sociale. C'est la part de pension que la répartition ne servira plus.");
   else out.push("La retraite obligatoire nette progresse de "+e(a.dOb)+" par an.");
-  if(a.dRet<0)out.push("Avec l'épargne retraite prévue, la retraite totale reste inférieure de "+e(-a.dRet)+" par an. Un versement supplémentaire de "+e(a.per)+" par an sur le PER suffit à combler l'écart, soit "+(a.gain>0?pct(a.per/a.gain,0)+" du gain de revenu.":"un effort à financer."));
-  else out.push("Avec l'épargne retraite prévue, la retraite totale est supérieure de "+e(a.dRet)+" par an en TNS.");
+  if(a.per>0)out.push("Un versement de "+e(a.per)+" par an sur un PER"+(a.gain>0?", soit "+pct(a.per/a.gain,0)+" du revenu libéré,":"")+" reconstitue cette pension et constitue "+e(a.capitalCible)+" de capital à l'âge légal de départ en retraite, récupérable en capital et transmis aux bénéficiaires désignés.");
+  else if(r.ret.TNS.capital>0)out.push("L'épargne retraite déjà prévue couvre l'écart : la retraite totale est "+(a.dRet>=0?"supérieure de "+e(a.dRet):"inférieure de "+e(-a.dRet))+" par an en TNS, et "+e(r.ret.TNS.capital)+" de capital appartiennent au dirigeant à l'âge légal de départ en retraite.");
+  else out.push("Aucun versement d'épargne retraite n'est saisi. Même lorsque la pension obligatoire ne baisse pas, elle reste un droit en points que le dirigeant ne possède pas : les cotisations libérées sont à orienter vers un PER ou un PERO dont il est propriétaire.");
   if(r.div.TNS.soumis>0)out.push("Attention : "+e(r.div.TNS.soumis)+" de dividendes dépassent le seuil de 10 % et supportent "+e(r.div.TNS.cot)+" de cotisations TNS.");
   return out;
 }
 function render(){
   var x=read();IN=x.I;R=simuler(x.I,x.P);var r=R,I=IN,a=analyse(r,I);
   var v=document.getElementById("verdict");
-  v.innerHTML='<p class="titre">'+(a.favorable?"Changement de statut favorable":(a.gainNet>0?"Changement favorable sous conditions":"Changement de statut défavorable"))+'</p>'+phrases(r,I,a).map(function(s){return"<p>"+s+"</p>";}).join("")+'<p class="note">Gain annuel après financement de la compensation retraite : <strong>'+e(a.gainNet)+'</strong>.</p>';
+  v.innerHTML='<p class="titre">'+(a.favorable?"Changement de statut favorable":(a.gainNet>0?"Changement favorable sous conditions":"Changement de statut défavorable"))+'</p>'+phrases(r,I,a).map(function(s){return"<p>"+s+"</p>";}).join("")+'<p class="note">Gain annuel après financement du versement retraite : <strong>'+e(a.gainNet)+'</strong>. Capital constitué à l\'âge légal de départ en retraite : <strong>'+e(a.capitalTotal)+'</strong>.</p>';
   document.getElementById("kpis").innerHTML=[
     ['Revenu disponible du foyer',d(a.gain),e(r.dispo.AS)+" en assimilé salarié, "+e(r.dispo.TNS)+" en TNS"],
-    ['Coût annuel pour la société',d(a.dCout,false),e(r.coutTotal.AS)+" contre "+e(r.coutTotal.TNS)],
-    ['Retraite nette totale à '+I.ageDepart+' ans',d(a.dRet),e(r.ret.AS.net)+" contre "+e(r.ret.TNS.net)+" par an"],
-    ['dont retraite obligatoire',d(a.dOb),e(r.ret.AS.obligatoireNet)+" contre "+e(r.ret.TNS.obligatoireNet)]
+    ['Cotisations retraite obligatoires',d(a.dCotRet,false),e(r.as.cotisationsRetraite)+" puis "+e(r.tns.cotisationsRetraite)+" par an, autant à réorienter"],
+    ['Capital retraite à '+I.ageDepart+' ans',e(a.capitalTotal),a.capitalTotal>0?(a.per>0?"avec le versement de "+e(a.per)+" par an":"épargne retraite saisie")+", récupérable en capital":"aucune épargne retraite saisie : rien n'appartient au dirigeant"],
+    ['Retraite obligatoire nette',d(a.dOb),e(r.ret.AS.obligatoireNet)+" contre "+e(r.ret.TNS.obligatoireNet)+" par an"]
   ].map(function(k){return'<div class="kpi"><div class="v">'+k[1]+'</div><div class="l">'+k[0]+'</div><div class="s">'+k[2]+'</div></div>';}).join("");
   renderPanel();
 }
 function row(l,a,b,c,klass){return'<tr'+(klass?' class="'+klass+'"':'')+'><td>'+l+'</td><td>'+a+'</td><td>'+b+'</td>'+(c!==undefined?'<td>'+c+'</td>':'')+'</tr>';}
+function rowN(cells,klass){return'<tr'+(klass?' class="'+klass+'"':'')+'>'+cells.map(function(c){return'<td>'+c+'</td>';}).join("")+'</tr>';}
+function TC(head,rows,cls){return'<div class="tblbox"><table class="'+(cls||"")+'"><thead><tr>'+head.map(function(h){return"<th>"+h+"</th>";}).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';}
 function T(head,rows){return'<div class="tblbox"><table><thead><tr>'+head.map(function(h){return"<th>"+h+"</th>";}).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';}
 function renderPanel(){
   var r=R,I=IN,p=document.getElementById("panel"),as=r.as,t=r.tns,h="";
@@ -625,7 +660,8 @@ function renderPanel(){
     function vb(lab,x){var segs=[[x.rente,"var(--red)","#fff"],[x.aa+x.rci,"var(--mid)","#fff"],[x.base,"var(--light)","var(--navy)"]];
       return'<div class="vb"><div class="tot">'+e(x.brut)+'</div><div style="height:'+Hh+'px;display:flex;flex-direction:column;justify-content:flex-end">'+segs.map(function(s){var hh=s[0]/max*Hh;return hh<1?"":'<div class="seg" style="height:'+hh.toFixed(1)+'px;background:'+s[1]+';color:'+s[2]+'">'+(hh>18?e(s[0]):"")+'</div>';}).join("")+'</div><div class="lab">'+lab+'</div></div>';}
     h+='<h2>Retraite à '+I.ageDepart+' ans ('+A.anneeDepart+')</h2><div class="bar"></div>';
-    h+='<div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-end"><div class="bars">'+vb("Assimilé salarié",A)+vb("TNS",B)+'</div><div style="flex:1;min-width:240px"><div class="legend"><span style="--c:var(--red)">Épargne retraite (rente)</span><span style="--c:var(--mid)">Retraite complémentaire</span><span style="--c:var(--light)">Régime de base</span></div><p class="note">Montants bruts annuels en euros 2026. '+A.nAvant+' an(s) en assimilé salarié avant le changement, puis '+A.nApres+' an(s) dans le statut choisi.</p></div></div>';
+    h+='<p class="note" style="margin:0 0 10px">Le régime de base est identique dans les deux statuts : il est plafonné au PASS. Tout l\'écart se joue sur la retraite complémentaire, et c\'est là que se décide le passage de la répartition à la capitalisation.</p>';
+    h+='<div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-end"><div class="bars">'+vb("Assimilé salarié",A)+vb("TNS",B)+'</div><div style="flex:1;min-width:240px"><div class="legend"><span style="--c:var(--red)">Épargne retraite (retraits du capital)</span><span style="--c:var(--mid)">Retraite complémentaire</span><span style="--c:var(--light)">Régime de base</span></div><p class="note">Montants bruts annuels en euros 2026. '+A.nAvant+' an(s) en assimilé salarié avant le changement, puis '+A.nApres+' an(s) dans le statut choisi.</p></div></div>';
     h+='<h3>Droits par régime</h3>'+T(H,[
       row("Trimestres validés au départ",nfmt(A.trimestres),nfmt(B.trimestres),""),
       row("Salaire annuel moyen (25 meilleures années)",e(A.sam),e(B.sam),d(B.sam-A.sam)),
@@ -636,8 +672,8 @@ function renderPanel(){
       row("Points RCI (indépendants)",nfmt(A.pointsRCI),nfmt(B.pointsRCI),nfmt(B.pointsRCI-A.pointsRCI)),
       row("Retraite complémentaire des indépendants",e(A.rci),e(B.rci),d(B.rci-A.rci)),
       row("Retraite obligatoire brute",e(A.obligatoireBrut),e(B.obligatoireBrut),d(B.obligatoireBrut-A.obligatoireBrut),"tot"),
-      row("Capital d'épargne retraite au départ",e(A.capital),e(B.capital),d(B.capital-A.capital)),
-      row("Rente d'épargne retraite",e(A.rente),e(B.rente),d(B.rente-A.rente)),
+      row("Capital d'épargne retraite à l'âge légal de départ en retraite",e(A.capital),e(B.capital),d(B.capital-A.capital),"tot"),
+      row("Retrait annuel du capital, sur "+B.duree+" ans",e(A.retrait),e(B.retrait),d(B.retrait-A.retrait)),
       row("Retraite totale brute",e(A.brut),e(B.brut),d(B.brut-A.brut)),
       row("Retraite totale nette de prélèvements sociaux",e(A.net),e(B.net),d(B.net-A.net),"tot"),
       row("Taux de remplacement (net / revenu net d'activité)",pct(A.net/r.as.net,0),pct(B.net/r.tns.net,0),"")
@@ -648,7 +684,53 @@ function renderPanel(){
       row("Retraite complémentaire acquise par an",e(r.as.pointsAA*R.P.aaService),e(r.tns.pointsRCI*R.P.rciService),d(r.tns.pointsRCI*R.P.rciService-r.as.pointsAA*R.P.aaService)),
       row("Versement d'épargne retraite",e(r.as.peroEmp)+" PERO",e(I.tns_per)+" PER","")
     ]);
-    h+='<p class="note">'+(r.ret.perComplement>0?"Versement PER supplémentaire pour égaler la retraite nette de l'assimilé salarié : <strong>"+e(r.ret.perComplement)+" par an</strong>. ":"")+'Les dividendes versés en SAS n\'ouvrent aucun droit à la retraite. En SARL, la part soumise aux cotisations TNS en ouvre.</p>';
+    h+='<p class="note">'+(r.ret.perComplement>0?"Versement PER nécessaire pour retrouver la retraite nette de l'assimilé salarié : <strong>"+e(r.ret.perComplement)+" par an</strong>, soit "+e(r.ret.capitalCible)+" de capital au terme, récupérable en capital à l'âge légal de départ en retraite. ":"")+'Les dividendes versés en SAS n\'ouvrent aucun droit à la retraite. En SARL, la part soumise aux cotisations TNS en ouvre.</p>';
+  }
+  if(tab==="capi"){
+    var pe=r.ret.perEuro,du=pe.duree,agd=I.ageDepart;
+    var dCot=r.tns.cotisationsRetraite-r.as.cotisationsRetraite;
+    var gain=r.dispo.TNS-r.dispo.AS,per=r.ret.perComplement;
+    var capTot=r.ret.TNS.capital+r.ret.capitalCible;
+    var rec=function(x){return pe.mise/Math.max(1,x);};
+    h+='<h2>Répartition ou capitalisation : où travaille l\'euro de cotisation</h2><div class="bar"></div>';
+    h+='<p class="note" style="margin:0 0 12px">Dans ce dossier, le changement de statut '+(dCot<0?"retire "+e(-dCot)+" par an aux régimes obligatoires de retraite":"ajoute "+e(dCot)+" par an aux régimes obligatoires de retraite")+'. La question posée au chef d\'entreprise n\'est pas de savoir si sa retraite obligatoire baisse, mais où ces euros lui rapportent le plus. Comparaison à mise identique : '+e(pe.mise)+' versés aujourd\'hui, '+pe.n+' ans avant le départ, rendement net de '+nfmt(I.rendement,1)+' %, capital restitué sur '+du+' ans.</p>';
+    h+=TC(["Pour "+e(pe.mise)+" dirigés vers…","Agirc-Arrco (assimilé salarié)","RCI (gérant TNS)","PER ou PERO"],[
+      row("Ce que la mise achète",nfmt(pe.aaPoints,1)+" points",nfmt(pe.rciPoints,1)+" points",e(pe.capital)+" de capital"),
+      row("Part de la mise qui n\'achète aucun droit",pct(1-1/R.P.aaTauxAppel,0)+" (taux d\'appel "+nfmt(R.P.aaTauxAppel*100,0)+" %)","0 %",nfmt(I.fraisVersement,1)+" % de frais"),
+      row("Revenu annuel brut à "+agd+" ans",e(pe.aaBrut),e(pe.rciBrut),e(pe.perBrut)),
+      row("Revenu annuel net de prélèvements sociaux",e(pe.aaNet),e(pe.rciNet),e(pe.perNet),"tot"),
+      row("Années de retraite pour récupérer la mise",nfmt(rec(pe.aaNet),1)+" ans",nfmt(rec(pe.rciNet),1)+" ans",nfmt(rec(pe.perNet),1)+" ans"),
+      row("Soit jusqu\'à l\'âge de",nfmt(agd+rec(pe.aaNet),0)+" ans",nfmt(agd+rec(pe.rciNet),0)+" ans",nfmt(agd+rec(pe.perNet),0)+" ans"),
+      row("Au décès du dirigeant","60 % au conjoint marié, sinon rien","60 % au conjoint marié sous conditions, sinon rien","le capital non consommé, aux bénéficiaires désignés")
+    ],"tw");
+    h+='<p class="note">La pension obligatoire est servie à vie, le capital s\'épuise au terme des '+du+' ans retenus ici : c\'est l\'arbitrage à poser clairement. En contrepartie, la pension s\'éteint au décès, sous réserve de la réversion, alors que le capital non consommé revient aux bénéficiaires désignés. Prélèvements sociaux retenus : '+pct(R.P.psAA,1)+' sur l\'Agirc-Arrco, '+pct(R.P.psRCI,1)+' sur la RCI, '+pct(R.P.psCapital,1)+' sur les seules plus-values du capital.</p>';
+    h+='<h3>Ce que cela donne dans ce dossier</h3>';
+    h+=TC(["","Montant","Lecture pour le chef d\'entreprise"],[
+      rowN(["Cotisations retraite obligatoires libérées chaque année",e(Math.abs(dCot)),dCot<0?"à réorienter vers un contrat dont il est propriétaire":"cotisations supplémentaires appelées"]),
+      rowN(["Versement d\'épargne retraite à mettre en place",e(per),gain>0&&per>0?pct(per/gain,0)+" du revenu libéré par le changement de statut":"à définir avec lui"]),
+      rowN(["Capital constitué à l\'âge légal de départ en retraite",e(capTot),"récupérable en capital, transmissible aux bénéficiaires désignés"],"tot"),
+      rowN(["Soit par mois pendant "+du+" ans",e(capTot/du/12),"en plus de la retraite obligatoire"]),
+      rowN(["Revenu disponible restant après ce versement",e(gain-per),"gain net du changement de statut, versement retraite financé"])
+    ],"tw gch");
+    h+='<h3>Ce qui est garanti, ce qui ne l\'est pas</h3>';
+    h+=TC(["","Répartition (Agirc-Arrco, RCI)","Capitalisation (PER, PERO)"],[
+      row("Qui fixe la valeur","les partenaires sociaux, chaque année","le contrat et les supports choisis"),
+      row("Évolution de la valeur du point","1,2714 € en novembre 2019, "+nfmt(R.P.aaService,4)+" € aujourd\'hui, soit "+pct(R.P.aaService/1.2714-1,1)+" en sept ans, moins que la hausse des prix sur la période","rendement des supports, "+nfmt(I.rendement,1)+" % net retenu ici"),
+      row("Propriété de l\'épargne","un droit en points, ni cessible ni mobilisable","un capital au nom du dirigeant"),
+      row("Versements","obligatoires, assis sur la rémunération","libres, modulables, interrompables"),
+      row("Disponibilité avant la retraite","aucune","déblocage pour l\'achat de la résidence principale et les accidents de la vie"),
+      row("À l\'échéance","une pension viagère","un capital, une sortie fractionnée ou une rente")
+    ],"tw gch");
+    h+='<h3>Au décès du dirigeant</h3>';
+    h+=TC(["","Régime de base","Agirc-Arrco","RCI","PER ou PERO"],[
+      rowN(["Bénéficiaire","conjoint marié","conjoint marié","conjoint marié","bénéficiaires désignés librement"]),
+      rowN(["Part des droits","54 %","60 %","60 %","100 % du capital"]),
+      rowN(["Âge minimum","55 ans","55 ans","55 ans","aucun"]),
+      rowN(["Condition de ressources","oui","non","oui, 2 PASS","non"]),
+      rowN(["En cas de remariage","conservée","perdue","conservée","sans objet"])
+    ],"tw");
+    h+='<p class="note">La réversion des régimes obligatoires est réservée au conjoint marié : le partenaire de Pacs et le concubin n\'y ont aucun droit, et les enfants ne relèvent que des allocations d\'orphelin des régimes complémentaires, sous conditions d\'âge. Sur un PER assurance, le capital revient aux bénéficiaires désignés avec un abattement de 152 500 € par bénéficiaire en cas de décès avant 70 ans (article 990 I du code général des impôts), et un abattement global de 30 500 € en cas de décès après 70 ans (article 757 B). Le conjoint et le partenaire de Pacs sont exonérés de droits de succession.</p>';
+    h+='<p class="note">Tant que le dirigeant reste le seul cadre de la société, il peut être le seul bénéficiaire d\'un PERO : la cotisation est prise en charge par l\'entreprise, exonérée de cotisations dans la limite de 5 % de 5 PASS et soumise au forfait social de 16 %.</p>';
   }
   if(tab==="protection"){
     function rowsIJ(nom,ij,contrat,fr){var j=[30,60,90];return j.map(function(n){var perte=0;for(var k=1;k<=n;k++){var ind=k<=3?0:(k<=fr?ij.oblig:Math.max(contrat,ij.oblig));perte+=pos(ij.revJour-ind);}return perte;});}
@@ -723,7 +805,7 @@ function renderPanel(){
     '<li>TNS : gérant majoritaire de SARL à l\'impôt sur les sociétés, assiette réformée (revenu brut moins 26 %).</li>'+
     '<li>Retraite de base calculée sur les 25 meilleures années plafonnées au PASS, '+R.P.trimRequis+' trimestres requis, âge légal '+R.P.ageLegal+' ans, taux plein automatique à 67 ans, décote et surcote appliquées.</li>'+
     '<li>Points Agirc-Arrco : achat '+nfmt(R.P.aaAchat,4)+' €, service '+nfmt(R.P.aaService,4)+' €. Points RCI : achat '+nfmt(R.P.rciAchat,3)+' €, service '+nfmt(R.P.rciService,3)+' €.</li>'+
-    '<li>Prélèvements sociaux sur pensions : 9,1 % sur la base et la RCI, 10,1 % sur l\'Agirc-Arrco et l\'épargne retraite. Impôt sur le revenu des retraités non calculé.</li>'+
+    '<li>Prélèvements sociaux sur pensions : 9,1 % sur la base et la RCI, 10,1 % sur l\'Agirc-Arrco. Épargne retraite restituée en capital sur '+R.ret.TNS.duree+' ans, sans rendement pendant cette phase, prélèvements sociaux de '+pct(R.P.psCapital,1)+' sur les seules plus-values. Impôt sur le revenu des retraités non calculé : à la sortie en capital d\'un PER, les versements déduits sont imposés au barème et les plus-values au prélèvement forfaitaire de 30 %.</li>'+
     '<li>Plafonds Madelin et PER vérifiés, excédents réintégrés au revenu imposable. Contribution sur les hauts revenus et réductions d\'impôt non traitées.</li>'+
     '<li>Prévoyance cadre : 1,50 % de la tranche A retenu au minimum, obligation conventionnelle. PERO : exonération dans la limite de 5 % de 5 PASS et forfait social de 16 %, le dirigeant pouvant en être le seul bénéficiaire s\'il est le seul cadre de la société.</li>'+
     '<li>Moteur contrôlé le 28 décembre 2026 contre le module Comparatif Statuts de Maxirem en mode détaillé : cotisations du gérant TNS et impôt sur le revenu identiques à l\'euro près, cotisations de l\'assimilé salarié à 1 € près.</li>'+
@@ -773,7 +855,7 @@ function buildPdf(r,I){
     return Promise.all([doc.embedFont(L.StandardFonts.Helvetica),doc.embedFont(L.StandardFonts.HelveticaBold),doc.embedPng(logoSrc)]).then(function(res){
       var F=res[0],FB=res[1],logo=res[2];
       var W=595.28,H=841.89,M=48;
-      var C={navy:L.rgb(0,32/255,96/255),red:L.rgb(233/255,51/255,44/255),mid:L.rgb(61/255,106/255,176/255),light:L.rgb(201/255,214/255,234/255),pale:L.rgb(242/255,245/255,250/255),txt:L.rgb(31/255,41/255,55/255),grey:L.rgb(91/255,100/255,114/255),rule:L.rgb(213/255,219/255,229/255),white:L.rgb(1,1,1),good:L.rgb(11/255,107/255,58/255),bad:L.rgb(180/255,35/255,28/255)};
+      var C={navy:L.rgb(26/255,40/255,62/255),red:L.rgb(226/255,37/255,12/255),mid:L.rgb(0,99/255,116/255),light:L.rgb(189/255,227/255,242/255),pale:L.rgb(224/255,241/255,248/255),txt:L.rgb(0,0,0),grey:L.rgb(83/255,96/255,110/255),rule:L.rgb(211/255,220/255,228/255),white:L.rgb(1,1,1),good:L.rgb(0,130/255,117/255),bad:L.rgb(226/255,37/255,12/255)};
       var pages=[],pg,y;
       function txt(s,x,yy,o){o=o||{};var f=o.bold?FB:F,sz=o.size||10;s=clean(s);var w=f.widthOfTextAtSize(s,sz);var xx=o.align==="right"?x-w:(o.align==="center"?x-w/2:x);pg.drawText(s,{x:xx,y:yy,size:sz,font:f,color:o.color||C.txt});return w;}
       function wrap(s,width,sz,bold){var f=bold?FB:F;s=clean(s);var words=s.split(" "),lines=[],cur="";words.forEach(function(w){var t=cur?cur+" "+w:w;if(f.widthOfTextAtSize(t,sz)>width&&cur){lines.push(cur);cur=w;}else cur=t;});if(cur)lines.push(cur);return lines;}
@@ -811,13 +893,13 @@ function buildPdf(r,I){
       rect(M,y-2,W-2*M,2,C.navy);y-=20;
       txt(a.favorable?"Changement de statut favorable":(a.gainNet>0?"Changement favorable sous conditions":"Changement de statut défavorable"),M,y,{size:14,bold:true,color:C.navy});y-=20;
       phrases(r,I,a).forEach(function(s){para(s,{size:10,after:4});});y-=6;
-      var kp=[["Revenu disponible",a.gain,true],["Coût pour la société",a.dCout,false],["Retraite nette totale",a.dRet,true],["Retraite obligatoire",a.dOb,true]];
+      var kp=[["Revenu disponible",a.gain,true],["Cotisations retraite",a.dCotRet,false],["Capital retraite",a.capitalTotal,true],["Retraite obligatoire",a.dOb,true]];
       var kw=(W-2*M-30)/4;kp.forEach(function(k,i){var x=M+i*(kw+10);rect(x,y-58,kw,62,C.white);pg.drawRectangle({x:x,y:y-58,width:kw,height:62,borderColor:C.rule,borderWidth:0.8});rect(x,y+1,kw,3,C.navy);txt(e(k[1],true),x+10,y-24,{size:15,bold:true,color:dc(k[1],k[2])||C.navy});txt(k[0],x+10,y-40,{size:8.5,bold:true});txt("par an, TNS vs salarié",x+10,y-51,{size:7.5,color:C.grey});});
       y-=80;
       table(HD,[R3("Coût total pour la société",r.coutTotal.AS,r.coutTotal.TNS,false),R3("Revenu net d'activité",r.as.net,r.tns.net),R3("Revenu disponible du foyer",r.dispo.AS,r.dispo.TNS,true,{tot:1}),
-        R3("Retraite obligatoire nette",r.ret.AS.obligatoireNet,r.ret.TNS.obligatoireNet),R3("Rente d'épargne retraite nette",r.ret.AS.renteNet,r.ret.TNS.renteNet),R3("Retraite nette totale",r.ret.AS.net,r.ret.TNS.net,true,{tot:1}),
+        R3("Retraite obligatoire nette",r.ret.AS.obligatoireNet,r.ret.TNS.obligatoireNet),R3("Retrait annuel du capital retraite",r.ret.AS.retraitNet,r.ret.TNS.retraitNet),R3("Retraite nette totale",r.ret.AS.net,r.ret.TNS.net,true,{tot:1}),
         R3("Indemnité journalière obligatoire",r.ij.AS.oblig,r.ij.TNS.oblig)],WD);
-      para("Gain annuel en TNS après financement de la compensation retraite : "+e(a.gainNet)+".",{size:10,bold:true,color:C.navy});
+      para("Gain annuel en TNS après financement du versement retraite : "+e(a.gainNet)+". Capital constitué à l'âge légal de départ en retraite : "+e(a.capitalTotal)+".",{size:10,bold:true,color:C.navy});
 
       newPage("Votre rémunération : ce que paie la société, ce qui vous revient");
       table(HD,[R3("Coût de la rémunération",r.as.cout,r.tns.cout,false),R3("Cotisations sociales obligatoires",r.as.obligatoire,r.tns.cotisations,false,{sub:1}),R3("Retraite supplémentaire, prévoyance, santé",r.as.facultatif,r.tns.facultatif,true,{sub:1}),
@@ -863,15 +945,42 @@ function buildPdf(r,I){
       var bh=170,bw=70,mx=Math.max(A.brut,B.brut)*1.05,by=y-bh-14;
       [[A,"Assimilé salarié",M+30],[B,"Gérant TNS",M+150]].forEach(function(o){var x=o[0],yy=by;[[x.base,C.light,C.navy],[x.aa+x.rci,C.mid,C.white],[x.rente,C.red,C.white]].forEach(function(s){var hh=s[0]/mx*bh;if(hh<1)return;rect(o[2],yy,bw,hh-1,s[1]);if(hh>14)txt(e(s[0]),o[2]+bw/2,yy+hh/2-3,{size:7.5,bold:true,color:s[2],align:"center"});yy+=hh;});
         txt(e(x.brut),o[2]+bw/2,yy+6,{size:9,bold:true,color:C.navy,align:"center"});txt(o[1],o[2]+bw/2,by-14,{size:9,bold:true,color:C.navy,align:"center"});});
-      var lx=M+260,ly=y-20;[["Épargne retraite (rente)",C.red],["Retraite complémentaire",C.mid],["Régime de base",C.light]].forEach(function(l){rect(lx,ly-2,9,9,l[1]);txt(l[0],lx+14,ly,{size:9});ly-=15;});
-      ly-=6;if(a.dOb<0){rect(lx,ly-70,W-M-lx,76,C.pale);txt("Point d'attention",lx+10,ly-8,{size:9,bold:true,color:C.red});txt(e(a.dOb,true)+" par an",lx+10,ly-26,{size:15,bold:true,color:C.navy});
-        wrap("de retraite obligatoire nette. Versement PER supplémentaire pour égaler la retraite totale : "+e(a.per)+" par an.",W-M-lx-20,8.5).forEach(function(l,i){txt(l,lx+10,ly-42-i*11,{size:8.5});});}
+      var lx=M+260,ly=y-20;[["Épargne retraite (retraits du capital)",C.red],["Retraite complémentaire",C.mid],["Régime de base",C.light]].forEach(function(l){rect(lx,ly-2,9,9,l[1]);txt(l[0],lx+14,ly,{size:9});ly-=15;});
+      ly-=6;if(a.dOb<0){rect(lx,ly-70,W-M-lx,76,C.pale);txt("La bascule à opérer",lx+10,ly-8,{size:9,bold:true,color:C.red});txt(e(a.per)+" par an",lx+10,ly-26,{size:15,bold:true,color:C.navy});
+        wrap("sur un PER remplacent les "+e(-a.dOb)+" de pension que la répartition ne sert plus, et constituent "+e(a.capitalCible)+" de capital qui vous appartient.",W-M-lx-20,8.5).forEach(function(l,i){txt(l,lx+10,ly-42-i*11,{size:8.5});});}
       y=by-34;
       table(HD,[{c:["Trimestres validés",nfmt(A.trimestres),nfmt(B.trimestres),""]},R3("Salaire annuel moyen",A.sam,B.sam),R3("Régime de base",A.base,B.base),R3("Agirc-Arrco ("+nfmt(A.pointsAA)+" / "+nfmt(B.pointsAA)+" points)",A.aa,B.aa),R3("Indépendants RCI ("+nfmt(B.pointsRCI)+" points)",A.rci,B.rci),
-        R3("Retraite obligatoire brute",A.obligatoireBrut,B.obligatoireBrut,true,{tot:1}),R3("Capital d'épargne retraite",A.capital,B.capital),R3("Rente d'épargne retraite",A.rente,B.rente),R3("Retraite totale brute",A.brut,B.brut),R3("Retraite totale nette",A.net,B.net,true,{tot:1})],WD,{rh:16});
-      para("Montants annuels en euros 2026. "+A.nAvant+" an(s) en assimilé salarié avant le changement, puis "+A.nApres+" an(s) dans le statut étudié. Épargne retraite : rendement "+nfmt(I.rendement,1)+" %, conversion en rente "+nfmt(I.tauxConversion,1)+" %, mêmes hypothèses pour le PERO et le PER. Les dividendes de SAS n'ouvrent aucun droit à la retraite.",{size:8.5,color:C.grey});
+        R3("Retraite obligatoire brute",A.obligatoireBrut,B.obligatoireBrut,true,{tot:1}),R3("Capital d'épargne retraite à l'âge légal",A.capital,B.capital),R3("Retrait annuel du capital, sur "+B.duree+" ans",A.retrait,B.retrait),R3("Retraite totale brute",A.brut,B.brut),R3("Retraite totale nette",A.net,B.net,true,{tot:1})],WD,{rh:16});
+      para("Montants annuels en euros 2026. "+A.nAvant+" an(s) en assimilé salarié avant le changement, puis "+A.nApres+" an(s) dans le statut étudié. Épargne retraite : rendement "+nfmt(I.rendement,1)+" % net, capital récupérable en capital à l'âge légal de départ en retraite et restitué ici sur "+B.duree+" ans, mêmes hypothèses pour le PERO et le PER. Les dividendes de SAS n'ouvrent aucun droit à la retraite.",{size:8.5,color:C.grey});
       if(!I.releve)para("Droits passés reconstitués à partir d'un salaire moyen de "+e(I.salPasse)+" depuis "+(I.anneeNaissance+I.ageDebut)+". À confirmer avec le relevé de carrière.",{size:8.5,color:C.bad});
 
+
+      var pe=r.ret.perEuro,du=r.ret.TNS.duree,agd=I.ageDepart,recA=pe.mise/Math.max(1,pe.aaNet),recR=pe.mise/Math.max(1,pe.rciNet),recP=pe.mise/Math.max(1,pe.perNet);
+      newPage("Répartition ou capitalisation : où travaille votre euro de cotisation");
+      para("Le changement de statut "+(a.dCotRet<0?"retire "+e(-a.dCotRet)+" par an":"ajoute "+e(a.dCotRet)+" par an")+" aux régimes obligatoires de retraite. La question n'est pas de savoir si la retraite obligatoire baisse, mais où ces euros vous rapportent le plus. Comparaison à mise identique : "+e(pe.mise)+" versés aujourd'hui, "+pe.n+" ans avant le départ, rendement net de "+nfmt(I.rendement,1)+" %, capital restitué sur "+du+" ans.",{size:10});
+      table(["Pour "+e(pe.mise)+" dirigés vers","Agirc-Arrco","RCI (TNS)","PER ou PERO"],[
+        {c:["Ce que la mise achète",nfmt(pe.aaPoints,1)+" points",nfmt(pe.rciPoints,1)+" points",e(pe.capital)]},
+        {c:["Part qui n'achète aucun droit",Math.round((1-1/r.P.aaTauxAppel)*100)+" % (taux d'appel)","0 %",nfmt(I.fraisVersement,1)+" % de frais"]},
+        {c:["Revenu annuel brut à "+agd+" ans",e(pe.aaBrut),e(pe.rciBrut),e(pe.perBrut)]},
+        {c:["Revenu annuel net de prélèvements",e(pe.aaNet),e(pe.rciNet),e(pe.perNet)],tot:1},
+        {c:["Années pour récupérer la mise",nfmt(recA,1)+" ans",nfmt(recR,1)+" ans",nfmt(recP,1)+" ans"]},
+        {c:["Soit jusqu'à l'âge de",nfmt(agd+recA,0)+" ans",nfmt(agd+recR,0)+" ans",nfmt(agd+recP,0)+" ans"]},
+        {c:["Au décès","60 % au conjoint marié","60 % sous conditions","capital aux bénéficiaires"]}],[0.37,0.21,0.21,0.21],{rh:16});
+      para("La pension obligatoire est servie à vie, le capital s'épuise au terme des "+du+" ans retenus ici. En contrepartie, la pension s'éteint au décès sous réserve de la réversion, alors que le capital non consommé revient aux bénéficiaires que vous désignez.",{size:9.5,color:C.grey});
+      y-=4;txt("Ce que cela donne dans votre dossier",M,y,{size:12,bold:true,color:C.navy});y-=16;
+      table(["","Montant","Lecture"],[
+        {c:["Cotisations retraite obligatoires libérées chaque année",e(Math.abs(a.dCotRet)),a.dCotRet<0?"à réorienter":"à financer"]},
+        {c:["Versement d'épargne retraite à mettre en place",e(a.per),a.gain>0&&a.per>0?Math.round(a.per/a.gain*100)+" % du revenu libéré":"à définir"]},
+        {c:["Capital constitué à l'âge légal de départ en retraite",e(a.capitalTotal),"récupérable en capital"],tot:1},
+        {c:["Soit par mois pendant "+du+" ans",e(a.capitalTotal/du/12),"en plus de la retraite obligatoire"]},
+        {c:["Revenu disponible restant après ce versement",e(a.gain-a.per),"gain net du changement de statut"]}],[0.52,0.18,0.30],{rh:16});
+      y-=4;txt("Ce qui est garanti, ce qui ne l'est pas",M,y,{size:12,bold:true,color:C.navy});y-=16;
+      [["Qui fixe la valeur","Répartition : les partenaires sociaux, chaque année. Capitalisation : le contrat et les supports choisis."],
+       ["Valeur du point Agirc-Arrco","1,2714 € en novembre 2019, "+nfmt(r.P.aaService,4)+" € aujourd'hui, soit "+nfmt((r.P.aaService/1.2714-1)*100,1)+" % en sept ans, moins que la hausse des prix sur la période. Valeur gelée en 2026."],
+       ["Propriété de l'épargne","Répartition : un droit en points, ni cessible ni mobilisable. Capitalisation : un capital à votre nom."],
+       ["Disponibilité","Répartition : aucune avant la retraite. PER : capital à l'âge légal de départ en retraite, déblocage anticipé pour l'achat de la résidence principale et les accidents de la vie."],
+       ["Transmission","Réversion réservée au conjoint marié, le partenaire de Pacs et le concubin n'y ont aucun droit. Sur un PER assurance, le capital revient aux bénéficiaires désignés, avec un abattement de 152 500 € par bénéficiaire en cas de décès avant 70 ans et de 30 500 € au global après 70 ans."]
+      ].forEach(function(v){txt(v[0],M,y,{size:9.5,bold:true,color:C.navy});y-=12;para(v[1],{size:9,after:5});});
       newPage("Protection et points de vigilance");
       txt("Arrêt de travail, décès et invalidité",M,y,{size:12,bold:true,color:C.navy});y-=16;
       table(HD,[R3("Revenu net par jour",r.ij.AS.revJour,r.ij.TNS.revJour),{c:["Carence du régime obligatoire","3 jours","3 jours",""]},R3("Indemnité obligatoire par jour",r.ij.AS.oblig,r.ij.TNS.oblig),{c:["Franchise du contrat",I.as_ijFranchise+" jours",I.tns_ijFranchise+" jours",""]},R3("Indemnité totale après franchise",I.as_ijContrat,I.tns_ijContrat),
