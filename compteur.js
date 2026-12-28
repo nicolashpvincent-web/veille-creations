@@ -2,8 +2,8 @@
    Une ligne : <script src="compteur.js" data-outil="Nom de l'outil"></script>
    et, à l'endroit où le choix de la zone doit s'afficher : <span data-compteur-zone></span>
    Chaque ouverture et chaque action envoyée par Compteur.envoyer(action, détail) s'inscrit dans
-   l'onglet « Journal outils » de la feuille de suivi. Rien n'est envoyé hors ligne, avec ?test=1,
-   ni depuis un appareil du responsable du réseau (ouvert une fois avec ?moi=1). */
+   l'onglet « Journal outils » de la feuille de suivi. Rien n'est envoyé hors ligne, depuis une copie locale
+   (localhost, 127.0.0.1), avec ?test=1, ni depuis un appareil du responsable du réseau (?moi=1). */
 (function(){
   "use strict";
   var LOG_URL="https://script.google.com/macros/s/AKfycbxkod-rsXcU3mQ9Fmu_6TIOg_21jwe9BknK4e2urNbTYYCt6_vxY2UywOj30iXP0VWM/exec";
@@ -19,7 +19,8 @@
     P.delete("moi");
     try{ var q=P.toString(); history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash); }catch(e){}
   }
-  var actif=/^https?:$/.test(location.protocol)&&P.get("test")!=="1"&&ls.get("compteur_off")!=="1";
+  var local=/^(localhost|127\.0\.0\.1|\[::1\]|.*\.local)$/i.test(location.hostname)||location.hostname==="";
+  var actif=/^https?:$/.test(location.protocol)&&!local&&P.get("test")!=="1"&&ls.get("compteur_off")!=="1";
 
   // Choix de la zone, commun à tous les outils de la page des agents
   var css=document.createElement("style");
