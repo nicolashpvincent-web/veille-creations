@@ -827,9 +827,26 @@ function buildPdf(r,I){
       table(HD,[R3("Bénéfice avant impôt",r.societe.AS.benef,r.societe.TNS.benef),R3("Impôt sur les sociétés",-r.societe.AS.is,-r.societe.TNS.is),R3("Dividendes distribués",r.societe.AS.dividendes,r.societe.TNS.dividendes),R3("Mis en réserve",r.societe.AS.reserves,r.societe.TNS.reserves,true,{tot:1})],WD);
       if(r.div.TNS.soumis>0)para("En SARL, "+e(r.div.TNS.soumis)+" de dividendes dépassent le seuil de 10 % du capital, des primes et des comptes courants : ils supportent "+e(r.div.TNS.cot)+" de cotisations TNS.",{size:9.5,color:C.bad});
 
-      newPage("Arbitrage rémunération et dividendes");
+      newPage("Combien sortir en rémunération, combien en dividendes");
       var aA=r.arb.AS,aT=r.arb.TNS,Rm=Math.max(1,Math.max(0,I.resultat-I.abondement));
-      para("Tout le résultat avant rémunération ("+e(I.resultat)+") est sorti de la société : une partie en rémunération, le solde en dividendes après impôt sur les sociétés. La répartition ci-dessous est celle qui laisse le plus de revenu disponible dans chaque statut.",{size:10});
+      para("Tout le résultat avant rémunération ("+e(I.resultat)+") est sorti de la société : une partie en rémunération, le solde en dividendes après impôt sur les sociétés. La courbe donne le revenu disponible du foyer pour chaque répartition possible.",{size:10});
+      var gx=M+58,gw=W-2*M-58,gh=150,gy0=y-gh-18;
+      var ys=aA.points.concat(aT.points).map(function(q){return q.dispo;});
+      var ymin=Math.min.apply(null,ys),ymax=Math.max.apply(null,ys);
+      function PX(c){return gx+(c/Rm)*gw;}
+      function PY(v){return gy0+((v-ymin)/Math.max(1,ymax-ymin))*gh;}
+      for(var gi=0;gi<=4;gi++){var gv=ymin+(ymax-ymin)*gi/4,gyy=PY(gv);
+        pg.drawLine({start:{x:gx,y:gyy},end:{x:gx+gw,y:gyy},thickness:0.5,color:C.rule});
+        txt(e(gv),gx-6,gyy-2.5,{size:7,color:C.grey,align:"right"});}
+      for(gi=0;gi<=4;gi++){var gc=Rm*gi/4;txt(e(gc),PX(gc),gy0-13,{size:7,color:C.grey,align:gi===0?"left":(gi===4?"right":"center")});}
+      function courbe(ps,col){for(var k=1;k<ps.length;k++)pg.drawLine({start:{x:PX(ps[k-1].cout),y:PY(ps[k-1].dispo)},end:{x:PX(ps[k].cout),y:PY(ps[k].dispo)},thickness:1.6,color:col});}
+      courbe(aA.points,C.mid);courbe(aT.points,C.red);
+      pg.drawCircle({x:PX(aA.best.cout),y:PY(aA.best.dispo),size:3.5,color:C.mid});
+      pg.drawCircle({x:PX(aT.best.cout),y:PY(aT.best.dispo),size:3.5,color:C.red});
+      txt("Coût de la rémunération",gx+gw/2,gy0-26,{size:7.5,color:C.grey,align:"center"});
+      y=gy0-44;rect(gx,y,9,9,C.mid);txt("Assimilé salarié",gx+14,y+1,{size:8.5});rect(gx+150,y,9,9,C.red);txt("Gérant TNS",gx+164,y+1,{size:8.5});
+      txt("Les points marquent la meilleure répartition de chaque statut.",gx+gw,y+1,{size:7.5,color:C.grey,align:"right"});
+      y-=24;
       table(HD,[{c:["Coût de la rémunération",e(aA.best.cout),e(aT.best.cout),""]},
         {c:["Part du résultat en rémunération",Math.round(aA.best.cout/Rm*100)+" %",Math.round(aT.best.cout/Rm*100)+" %",""]},
         R3("Revenu net d'activité",aA.best.net,aT.best.net),
@@ -837,8 +854,10 @@ function buildPdf(r,I){
         R3("Dividendes nets perçus",aA.best.divNet,aT.best.divNet),
         R3("Impôt sur le revenu",-aA.best.ir,-aT.best.ir),
         R3("Revenu disponible du foyer",aA.best.dispo,aT.best.dispo,true,{tot:1}),
-        R3("Retraite complémentaire acquise dans l'année",aA.best.ptsAA*r.P.aaService,aT.best.ptsRCI*r.P.rciService)],WD);
-      para("Les dividendes n'ouvrent aucun droit à la retraite ni à la prévoyance. Baisser la rémunération au profit des dividendes augmente le revenu immédiat et réduit la retraite obligatoire : c'est ce que vient compenser un PER ou un PERO.",{size:9.5,color:C.grey});
+        R3("Gain par rapport à la rémunération étudiée",aA.best.dispo-aA.actuel.dispo,aT.best.dispo-aT.actuel.dispo),
+        R3("Retraite complémentaire acquise dans l'année",aA.best.ptsAA*r.P.aaService,aT.best.ptsRCI*r.P.rciService)],WD,{rh:16});
+      para("Les deux statuts s'inversent. En assimilé salarié, les charges sont telles qu'au-delà d'un certain niveau le dividende au prélèvement forfaitaire de 31,4 % coûte moins cher que le salaire. En gérant majoritaire, les cotisations sont plus faibles et déduites du résultat, alors que le dividende supporte l'impôt sur les sociétés puis le prélèvement forfaitaire, et les cotisations TNS au-delà de 10 % du capital.",{size:9.5});
+      para("Le dividende n'ouvre aucun droit à la retraite ni à la prévoyance. La répartition qui maximise le revenu immédiat réduit la retraite obligatoire et les indemnités journalières : c'est ce que vient compenser un PER ou un PERO.",{size:9.5,color:C.grey});
 
       var A=r.ret.AS,B=r.ret.TNS;newPage("Votre retraite à "+I.ageDepart+" ans ("+A.anneeDepart+")");
       var bh=170,bw=70,mx=Math.max(A.brut,B.brut)*1.05,by=y-bh-14;
