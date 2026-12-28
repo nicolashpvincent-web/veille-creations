@@ -669,7 +669,7 @@ mhId="lfm"; coId="generali"; pickDefaults(); setDataTag(); renderAll();
   const has=v=>v&&[...zs.options].some(o=>o.value===v);
   const pa=(P.get("agent")||"").replace(/^agent-/,""), perso=has(pa);
   zs.value=perso?pa:has(ls.get("perin_zone"))?ls.get("perin_zone"):"";
-  const on=/^https?:/.test(location.protocol)&&P.get("test")!=="1";
+  const on=/^https?:/.test(location.protocol)&&P.get("test")!=="1"&&ls.get("compteur_off")!=="1";
   function send(action){
     try{
       if(!on) return;

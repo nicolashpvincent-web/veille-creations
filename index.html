@@ -458,7 +458,7 @@ async function runSearch(){
 /* ============ COMPTEUR D'UTILISATION ============ */
 function logUse(ctx,n){
   try{
-    if(!LOG_URL||!/^https?:/.test(location.protocol)||new URLSearchParams(location.search).get('test')==='1')return;
+    if(!LOG_URL||!/^https?:/.test(location.protocol)||new URLSearchParams(location.search).get('test')==='1'||localStorage.getItem('compteur_off')==='1')return;
     let id=localStorage.getItem('vc3_dev');if(!id){id=Math.random().toString(36).slice(2,8);localStorage.setItem('vc3_dev',id);}
     const zone=ctx.mode==='dept'?'Département '+ctx.dep:ctx.agent?ctx.agent.name+' · '+ctx.agent.address.replace(/^.*\d{5} /,''):'Autre adresse';
     const lien=new URLSearchParams(location.search).get('agent')?'personnel':'général';
