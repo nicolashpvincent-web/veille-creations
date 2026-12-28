@@ -693,7 +693,7 @@ function renderPanel(){
     var capTot=r.ret.TNS.capital+r.ret.capitalCible;
     var rec=function(x){return pe.mise/Math.max(1,x);};
     h+='<h2>Répartition ou capitalisation : où travaille l\'euro de cotisation</h2><div class="bar"></div>';
-    h+='<p class="note" style="margin:0 0 12px">Dans ce dossier, le changement de statut '+(dCot<0?"retire "+e(-dCot)+" par an aux régimes obligatoires de retraite":"ajoute "+e(dCot)+" par an aux régimes obligatoires de retraite")+'. La question posée au chef d\'entreprise n\'est pas de savoir si sa retraite obligatoire baisse, mais où ces euros lui rapportent le plus. Comparaison à mise identique : '+e(pe.mise)+' versés aujourd\'hui, '+pe.n+' ans avant le départ, rendement net de '+nfmt(I.rendement,1)+' %, capital restitué sur '+du+' ans.</p>';
+    h+='<p class="note" style="margin:0 0 12px">Dans ce dossier, le changement de statut '+(dCot<0?"retire "+e(-dCot)+" par an aux régimes obligatoires de retraite":"ajoute "+e(dCot)+" par an aux régimes obligatoires de retraite")+'. Le chef d\'entreprise ne choisit pas le niveau de sa retraite obligatoire. Il choisit où ces euros travaillent. Comparaison à mise identique : '+e(pe.mise)+' versés aujourd\'hui, '+pe.n+' ans avant le départ, rendement net de '+nfmt(I.rendement,1)+' %, capital restitué sur '+du+' ans.</p>';
     h+=TC(["Pour "+e(pe.mise)+" dirigés vers…","Agirc-Arrco (assimilé salarié)","RCI (gérant TNS)","PER ou PERO"],[
       row("Ce que la mise achète",nfmt(pe.aaPoints,1)+" points",nfmt(pe.rciPoints,1)+" points",e(pe.capital)+" de capital"),
       row("Part de la mise qui n\'achète aucun droit",pct(1-1/R.P.aaTauxAppel,0)+" (taux d\'appel "+nfmt(R.P.aaTauxAppel*100,0)+" %)","0 %",nfmt(I.fraisVersement,1)+" % de frais"),
@@ -717,7 +717,7 @@ function renderPanel(){
       row("Qui fixe la valeur","les partenaires sociaux, chaque année","le contrat et les supports choisis"),
       row("Évolution de la valeur du point","1,2714 € en novembre 2019, "+nfmt(R.P.aaService,4)+" € aujourd\'hui, soit "+pct(R.P.aaService/1.2714-1,1)+" en sept ans, moins que la hausse des prix sur la période","rendement des supports, "+nfmt(I.rendement,1)+" % net retenu ici"),
       row("Propriété de l\'épargne","un droit en points, ni cessible ni mobilisable","un capital au nom du dirigeant"),
-      row("Versements","obligatoires, assis sur la rémunération","libres, modulables, interrompables"),
+      row("Versements","obligatoires, assis sur la rémunération","libres et modulables à tout moment"),
       row("Disponibilité avant la retraite","aucune","déblocage pour l\'achat de la résidence principale et les accidents de la vie"),
       row("À l\'échéance","une pension viagère","un capital, une sortie fractionnée ou une rente")
     ],"tw gch");
@@ -957,7 +957,7 @@ function buildPdf(r,I){
 
       var pe=r.ret.perEuro,du=r.ret.TNS.duree,agd=I.ageDepart,recA=pe.mise/Math.max(1,pe.aaNet),recR=pe.mise/Math.max(1,pe.rciNet),recP=pe.mise/Math.max(1,pe.perNet);
       newPage("Répartition ou capitalisation : où travaille votre euro de cotisation");
-      para("Le changement de statut "+(a.dCotRet<0?"retire "+e(-a.dCotRet)+" par an":"ajoute "+e(a.dCotRet)+" par an")+" aux régimes obligatoires de retraite. La question n'est pas de savoir si la retraite obligatoire baisse, mais où ces euros vous rapportent le plus. Comparaison à mise identique : "+e(pe.mise)+" versés aujourd'hui, "+pe.n+" ans avant le départ, rendement net de "+nfmt(I.rendement,1)+" %, capital restitué sur "+du+" ans.",{size:10});
+      para("Le changement de statut "+(a.dCotRet<0?"retire "+e(-a.dCotRet)+" par an":"ajoute "+e(a.dCotRet)+" par an")+" aux régimes obligatoires de retraite. Vous ne choisissez pas le niveau de votre retraite obligatoire. Vous choisissez où ces euros travaillent. Comparaison à mise identique : "+e(pe.mise)+" versés aujourd'hui, "+pe.n+" ans avant le départ, rendement net de "+nfmt(I.rendement,1)+" %, capital restitué sur "+du+" ans.",{size:10});
       table(["Pour "+e(pe.mise)+" dirigés vers","Agirc-Arrco","RCI (TNS)","PER ou PERO"],[
         {c:["Ce que la mise achète",nfmt(pe.aaPoints,1)+" points",nfmt(pe.rciPoints,1)+" points",e(pe.capital)]},
         {c:["Part qui n'achète aucun droit",Math.round((1-1/r.P.aaTauxAppel)*100)+" % (taux d'appel)","0 %",nfmt(I.fraisVersement,1)+" % de frais"]},
