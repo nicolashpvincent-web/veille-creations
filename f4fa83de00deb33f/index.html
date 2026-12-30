@@ -31,13 +31,26 @@ body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Ari
 <div class="e" id="e" role="status"></div>
 </form></div>
 <script>
-var K='k7cd62352bc34',E=null,p=document.getElementById('p'),b=document.getElementById('b'),e=document.getElementById('e');
+var SK='k560915505e49',C=null,p=document.getElementById('p'),b=document.getElementById('b'),e=document.getElementById('e');
 var u8=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};
-async function dec(pw){
-  if(!E)E=await (await fetch('a.json',{cache:'no-store'})).json();
+var EC={name:'ECDH',namedCurve:'P-256'};
+async function load(){
+  if(C)return C;
+  var r=await Promise.all([fetch('k.json',{cache:'no-store'}),fetch('a.json',{cache:'no-store'})]);
+  C={k:await r[0].json(),a:await r[1].json()};return C;
+}
+async function open_(pw){
+  var c=await load();
   var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
-  var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(E.s),iterations:E.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
-  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(E.i)},k,u8(E.d));
+  var kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(c.k.s),iterations:c.k.n,hash:'SHA-256'},
+    km,{name:'AES-GCM',length:256},false,['decrypt']);
+  var der=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(c.k.i)},kek,u8(c.k.w));
+  var priv=await crypto.subtle.importKey('pkcs8',der,EC,false,['deriveBits']);
+  var eph=await crypto.subtle.importKey('raw',u8(c.a.e),EC,false,[]);
+  var bits=await crypto.subtle.deriveBits({name:'ECDH',public:eph},priv,256);
+  var dig=await crypto.subtle.digest('SHA-256',bits);
+  var ak=await crypto.subtle.importKey('raw',dig,{name:'AES-GCM'},false,['decrypt']);
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(c.a.i)},ak,u8(c.a.d));
   return JSON.parse(new TextDecoder().decode(pt));
 }
 function boot(o){
@@ -49,15 +62,15 @@ function boot(o){
 }
 async function go(pw,q){
   b.disabled=true;e.textContent=q?'':'Ouverture\u2026';
-  try{var o=await dec(pw);
-    try{if(document.getElementById('r').checked)localStorage.setItem(K,pw)}catch(x){}
+  try{var o=await open_(pw);
+    try{if(document.getElementById('r').checked)localStorage.setItem(SK,pw)}catch(x){}
     boot(o);return true}
   catch(x){b.disabled=false;e.textContent=q?'':'Phrase de passe incorrecte.';
-    try{localStorage.removeItem(K)}catch(y){}
+    try{localStorage.removeItem(SK)}catch(y){}
     return false}
 }
 document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();
   var v=p.value.trim();if(v)go(v,false)});
-(function(){var s=null;try{s=localStorage.getItem(K)}catch(x){}
+(function(){var s=null;try{s=localStorage.getItem(SK)}catch(x){}
   if(s)go(s,true);else p.focus()})();
 </script></body></html>
